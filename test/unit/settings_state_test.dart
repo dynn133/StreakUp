@@ -1,20 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kebiasaanku/state/settings_state.dart';
-import 'package:kebiasaanku/storage/preferences_storage.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:kebiasaanku/storage/settings_storage.dart';
+
+import '../helpers/test_app.dart';
 
 void main() {
-  test('pengaturan tersimpan dan terbaca kembali', () async {
-    SharedPreferences.setMockInitialValues({});
-    final preferences = await PreferencesStorage.open();
-    final state = SettingsState(preferences);
-    expect(state.themeMode, ThemeMode.system);
-    await state.setThemeMode(ThemeMode.dark);
-    await state.setReminderEnabled(false);
+  late SettingsState state;
+  late int notified;
 
-    final reopened = SettingsState(preferences);
+  setUp(() {
+    notified = 0;
+    state = makeSettings()..addListener(() => notified++);
+  });
+
+  test('mengganti tema memberi tahu tampilan satu kali', () {
+    state.setThemeMode(ThemeMode.dark);
+    expect(state.themeMode, ThemeMode.dark);
+    expect(notified, 1);
+  });
+
+  test('tema dan email terbaca lagi setelah aplikasi dibuka ulang', () async {
+    state.setThemeMode(ThemeMode.dark);
+    state.rememberEmail('a@contoh.com');
+
+    final reopened = SettingsState(SettingsStorage());
+    await reopened.load();
     expect(reopened.themeMode, ThemeMode.dark);
-    expect(reopened.reminderEnabled, isFalse);
+    expect(reopened.lastEmail, 'a@contoh.com');
+  });
+
+  test('memilih tema yang sama tidak memberi tahu tampilan', () {
+    state.setThemeMode(ThemeMode.system);
+    expect(notified, 0);
   });
 }

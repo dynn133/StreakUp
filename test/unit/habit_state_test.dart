@@ -1,103 +1,82 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kebiasaanku/services/habit_sync.dart';
+import 'package:kebiasaanku/models/habit.dart';
 import 'package:kebiasaanku/state/habit_state.dart';
 
-import '../helpers/fake_api.dart';
-import '../helpers/fake_habit_cloud.dart';
-import '../helpers/fake_habit_storage.dart';
+import '../helpers/fake_database.dart';
+import '../helpers/test_app.dart';
 
 void main() {
-  // Rabu, 23 Desember 2026.
-  final today = DateTime(2026, 12, 23);
-  late FakeServer server;
-  late FakeHabitStorage storage;
   late HabitState state;
-  late String id;
+  final today = DateTime(2026, 12, 24);
+  final monday = DateTime(2026, 12, 21);
 
-  Future<HabitState> open(String user) async {
-    final state = HabitState(
-      storage,
-      server.api,
-      HabitSync(storage, FakeHabitCloud()),
-      now: () => DateTime(2026, 12, 23, 9),
-    )..setUser(user);
-    await pumpEventQueue();
-    return state;
-  }
+  setUp(() async => state = await makeHabits());
 
-  setUp(() async {
-    server = FakeServer();
-    storage = FakeHabitStorage();
-    state = await open('a@contoh.com');
-    await state.addHabit(name: 'Olahraga', targetPerWeek: 3);
-    id = state.habits.single.id;
+  test('add menambah kebiasaan dan memberi tahu tampilan', () async {
+    state = await makeHabits([]);
+    var notified = 0;
+    state.addListener(() => notified++);
+    await state.add(belajar);
+
+    expect(state.habits.single.name, 'Belajar 30 menit');
+    expect(notified, 1);
   });
 
-  test('toggle mencentang lalu membatalkan', () {
-    state.toggle(id, today);
-    expect(state.isDone(id, today), isTrue);
-    state.toggle(id, today);
-    expect(state.isDone(id, today), isFalse);
+  test('update mengubah data tanpa menghilangkan centang', () async {
+    await state.toggle('belajar', today);
+    await state.update(
+      const Habit(
+        id: 'belajar',
+        name: 'Belajar 1 jam',
+        category: HabitCategory.belajar,
+        targetPerWeek: 5,
+      ),
+    );
+    expect(state.findById('belajar')?.name, 'Belajar 1 jam');
+    expect(state.isDone('belajar', today), isTrue);
   });
 
-  test('streak menghitung hari berturut-turut dan berhenti saat bolong', () {
-    for (final day in [23, 22, 21, 19]) {
-      state.toggle(id, DateTime(2026, 12, day));
-    }
-    expect(state.streak(id), 3);
+  test('delete menghapus kebiasaan dan centangnya', () async {
+    await state.toggle('belajar', today);
+    await state.delete('belajar');
+
+    expect(state.findById('belajar'), isNull);
+    expect(state.isDone('belajar', today), isFalse);
+    expect(state.doneOn(today), 0);
   });
 
-  test('streak tidak putus saat hari ini belum dicentang', () {
-    state.toggle(id, DateTime(2026, 12, 22));
-    state.toggle(id, DateTime(2026, 12, 21));
-    expect(state.streak(id), 2);
+  test('toggle mencentang lalu membatalkan', () async {
+    await state.toggle('belajar', thursday);
+    expect(state.doneOn(today), 1);
+    await state.toggle('belajar', thursday);
+    expect(state.doneOn(today), 0);
   });
 
-  test('doneThisWeek hanya menghitung sejak Senin', () {
-    // 20 Desember 2026 adalah Minggu pada pekan sebelumnya.
-    for (final day in [20, 21, 23]) {
-      state.toggle(id, DateTime(2026, 12, day));
-    }
-    expect(state.doneThisWeek(id), 2);
+  test('hari yang belum tiba tidak bisa dicentang', () async {
+    final friday = DateTime(2026, 12, 25);
+    await state.toggle('belajar', friday);
+    expect(state.isDone('belajar', friday), isFalse);
   });
 
-  test('deleteHabit menghapus kebiasaan dan riwayatnya', () {
-    state.toggle(id, today);
-    state.deleteHabit(id);
-    expect(state.habits, isEmpty);
-    expect(state.isDone(id, today), isFalse);
+  test('doneThisWeek tidak menghitung minggu lalu', () async {
+    await state.toggle('belajar', monday);
+    await state.toggle('belajar', DateTime(2026, 12, 20));
+    expect(state.doneThisWeek('belajar'), 1);
   });
 
-  test('data dikosongkan saat akun berganti', () {
-    state.setUser('b@contoh.com');
-    expect(state.habits, isEmpty);
+  test('daftar kebiasaan tidak bisa diubah langsung dari luar', () {
+    expect(() => state.habits.clear(), throwsUnsupportedError);
   });
 
-  test('data tetap ada setelah aplikasi dibuka ulang', () async {
-    await state.toggle(id, today);
-    final reopened = await open('a@contoh.com');
-    expect(reopened.habits.single.name, 'Olahraga');
-    expect(reopened.isDone(id, today), isTrue);
-    expect((await open('b@contoh.com')).habits, isEmpty);
-  });
+  test('tampilan tidak berubah bila database gagal menulis', () async {
+    final db = FakeDatabase([belajar]);
+    state = HabitState(db, clock: () => thursday);
+    await state.load();
+    db.failWrites = true;
 
-  test('kebiasaan offline masuk antrean lalu terkirim saat online', () async {
-    expect(server.postCount, 1);
-    server.online = false;
-    await state.addHabit(name: 'Tidur', targetPerWeek: 7);
-    expect(state.habits, hasLength(2));
-    expect(state.pendingCount, 1);
-
-    server.online = true;
-    final reopened = await open('a@contoh.com');
-    expect(reopened.pendingCount, 0);
-    expect(server.postCount, 2);
-  });
-
-  test('gagal menyimpan mengembalikan data dan memberi pesan', () async {
-    storage.fail = true;
-    await state.toggle(id, today);
-    expect(state.isDone(id, today), isFalse);
-    expect(state.error, isNotNull);
+    await expectLater(state.toggle('belajar', today), throwsException);
+    await expectLater(state.delete('belajar'), throwsException);
+    expect(state.isDone('belajar', today), isFalse);
+    expect(state.habits, hasLength(1));
   });
 }
