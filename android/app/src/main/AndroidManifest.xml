@@ -1,4 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Dipakai untuk mengambil dan mengirim kutipan lewat REST API. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="KebiasaanKu"
