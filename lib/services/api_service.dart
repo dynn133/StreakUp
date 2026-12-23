@@ -3,7 +3,6 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-import '../models/habit.dart';
 import '../models/quote.dart';
 
 /// Kesalahan API dengan pesan yang siap ditampilkan ke pengguna.
@@ -16,59 +15,62 @@ class ApiException implements Exception {
   String toString() => message;
 }
 
-/// Seluruh akses REST API aplikasi.
+/// Satu-satunya tempat yang berhubungan langsung dengan internet.
 class ApiService {
+  /// [client] dan [timeout] bisa diganti saat pengujian.
   ApiService({http.Client? client, this.timeout = const Duration(seconds: 10)})
     : _client = client ?? http.Client();
 
-  static final quoteUrl = Uri.parse('https://dummyjson.com/quotes/random');
-  static final habitUrl = Uri.parse(
+  static final _randomQuoteUrl = Uri.parse(
+    'https://dummyjson.com/quotes/random',
+  );
+
+  /// JSONPlaceholder adalah server latihan. Server membalas berhasil, tetapi
+  /// datanya tidak benar-benar disimpan.
+  static final _sendQuoteUrl = Uri.parse(
     'https://jsonplaceholder.typicode.com/posts',
   );
 
   final http.Client _client;
   final Duration timeout;
 
-  /// GET satu kutipan acak.
-  Future<Quote> fetchQuote() => _guard(() async {
-    final response = await _client.get(quoteUrl).timeout(timeout);
-    _checkStatus(response, 200);
-    return Quote.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
-  });
+  /// GET: mengambil satu kutipan acak. Berhasil bila statusnya 200.
+  Future<Quote> fetchQuote() =>
+      _readQuote(_client.get(_randomQuoteUrl), successStatus: 200);
 
-  /// POST kebiasaan baru. JSONPlaceholder hanya mensimulasikan penyimpanan:
-  /// server membalas 201 tetapi datanya tidak benar-benar disimpan.
-  Future<void> createHabit(Habit habit) => _guard(() async {
-    final response = await _client
-        .post(
-          habitUrl,
-          headers: {'Content-Type': 'application/json; charset=UTF-8'},
-          body: jsonEncode(habit.toJson()),
-        )
-        .timeout(timeout);
-    _checkStatus(response, 201);
-  });
+  /// POST: mengirim kutipan. Berhasil bila statusnya 201 (dibuat).
+  Future<Quote> sendQuote(Quote quote) => _readQuote(
+    _client.post(
+      _sendQuoteUrl,
+      headers: {'Content-Type': 'application/json; charset=UTF-8'},
+      body: jsonEncode(quote.toJson()),
+    ),
+    successStatus: 201,
+  );
 
-  void _checkStatus(http.Response response, int expected) {
-    if (response.statusCode != expected) {
-      throw ApiException('Server bermasalah (${response.statusCode}).');
-    }
-  }
-
-  /// Menyeragamkan semua kegagalan menjadi [ApiException].
-  Future<T> _guard<T>(Future<T> Function() request) async {
+  /// Menunggu jawaban server lalu mengubahnya menjadi [Quote].
+  /// Semua kegagalan diubah menjadi [ApiException].
+  Future<Quote> _readQuote(
+    Future<http.Response> request, {
+    required int successStatus,
+  }) async {
+    final http.Response response;
     try {
-      return await request();
-    } on ApiException {
-      rethrow;
+      response = await request.timeout(timeout);
     } on TimeoutException {
       throw const ApiException('Server terlalu lama merespons.');
-    } on FormatException {
-      throw const ApiException('Data dari server tidak dapat dibaca.');
-    } on TypeError {
-      throw const ApiException('Data dari server tidak dapat dibaca.');
     } catch (_) {
-      throw const ApiException('Tidak dapat terhubung ke internet.');
+      throw const ApiException('Tidak bisa terhubung ke internet.');
+    }
+
+    if (response.statusCode != successStatus) {
+      throw ApiException('Server bermasalah (${response.statusCode}).');
+    }
+
+    try {
+      return Quote.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
+    } catch (_) {
+      throw const ApiException('Data dari server tidak bisa dibaca.');
     }
   }
 }
