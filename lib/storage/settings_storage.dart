@@ -24,6 +24,11 @@ class SettingsStorage {
   Future<String> getLastEmail() async =>
       await _prefs.getString('last_email') ?? '';
 
+  Future<void> setReminderOn(bool on) => _prefs.setBool('reminder_on', on);
+
+  Future<bool> getReminderOn() async =>
+      await _prefs.getBool('reminder_on') ?? true;
+
   /// Kutipan disimpan sebagai teks JSON.
   Future<void> setLastQuote(Quote quote) =>
       _prefs.setString('last_quote', jsonEncode(quote.toJson()));
