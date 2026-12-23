@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../state/account_state.dart';
 import '../state/settings_state.dart';
 import '../utils/validators.dart';
 import '../widgets/auth_layout.dart';
 import '../widgets/password_field.dart';
-import 'main_page.dart';
 import 'register_page.dart';
 
 class LoginPage extends StatefulWidget {
@@ -17,7 +17,9 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
+  final _password = TextEditingController();
   late final TextEditingController _email;
+  bool _loading = false;
 
   @override
   void initState() {
@@ -31,17 +33,27 @@ class _LoginPageState extends State<LoginPage> {
   @override
   void dispose() {
     _email.dispose();
+    _password.dispose();
     super.dispose();
   }
 
-  /// Tahap 1 hanya memeriksa isian form, akunnya belum diperiksa.
-  /// Login sebenarnya memakai Firebase Authentication pada Tahap 5.
-  void _login() {
+  /// Bila berhasil, AuthGate otomatis membuka halaman utama.
+  Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
-    context.read<SettingsState>().rememberEmail(_email.text.trim());
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => const MainPage()),
+    final email = _email.text.trim();
+    context.read<SettingsState>().rememberEmail(email);
+
+    setState(() => _loading = true);
+    final error = await context.read<AccountState>().login(
+      email,
+      _password.text,
     );
+    if (!mounted) return;
+    setState(() => _loading = false);
+    if (error != null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error)));
+    }
   }
 
   void _openRegister() {
@@ -69,8 +81,11 @@ class _LoginPageState extends State<LoginPage> {
                   prefixIcon: Icon(Icons.mail_outline_rounded),
                 ),
               ),
-              const PasswordField(),
-              FilledButton(onPressed: _login, child: const Text('Masuk')),
+              PasswordField(controller: _password),
+              FilledButton(
+                onPressed: _loading ? null : _login,
+                child: Text(_loading ? 'Memeriksa...' : 'Masuk'),
+              ),
               TextButton(
                 onPressed: _openRegister,
                 child: const Text('Belum punya akun? Daftar'),

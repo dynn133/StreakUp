@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../state/account_state.dart';
+import '../state/settings_state.dart';
 import '../utils/validators.dart';
 import '../widgets/auth_layout.dart';
 import '../widgets/password_field.dart';
-import 'main_page.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -14,21 +16,39 @@ class RegisterPage extends StatefulWidget {
 
 class _RegisterPageState extends State<RegisterPage> {
   final _formKey = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  final _email = TextEditingController();
   final _password = TextEditingController();
+  bool _loading = false;
 
   @override
   void dispose() {
+    _name.dispose();
+    _email.dispose();
     _password.dispose();
     super.dispose();
   }
 
-  /// Tahap 1 belum membuat akun. Pendaftaran sebenarnya dibuat pada Tahap 5.
-  void _register() {
+  Future<void> _register() async {
     if (!_formKey.currentState!.validate()) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => const MainPage()),
-      (route) => false,
+    final email = _email.text.trim();
+
+    setState(() => _loading = true);
+    final error = await context.read<AccountState>().register(
+      name: _name.text.trim(),
+      email: email,
+      password: _password.text,
     );
+    if (!mounted) return;
+    setState(() => _loading = false);
+    if (error != null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error)));
+      return;
+    }
+    context.read<SettingsState>().rememberEmail(email);
+    // Menutup halaman ini. Di bawahnya AuthGate sudah membuka halaman utama.
+    Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   String? _validateRepeat(String? value) =>
@@ -47,6 +67,7 @@ class _RegisterPageState extends State<RegisterPage> {
             spacing: 16,
             children: [
               TextFormField(
+                controller: _name,
                 textCapitalization: TextCapitalization.words,
                 validator: validateName,
                 decoration: const InputDecoration(
@@ -55,6 +76,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 ),
               ),
               TextFormField(
+                controller: _email,
                 keyboardType: TextInputType.emailAddress,
                 validator: validateEmail,
                 decoration: const InputDecoration(
@@ -67,7 +89,10 @@ class _RegisterPageState extends State<RegisterPage> {
                 label: 'Ulangi kata sandi',
                 validator: _validateRepeat,
               ),
-              FilledButton(onPressed: _register, child: const Text('Daftar')),
+              FilledButton(
+                onPressed: _loading ? null : _register,
+                child: Text(_loading ? 'Membuat akun...' : 'Daftar'),
+              ),
             ],
           ),
         ),

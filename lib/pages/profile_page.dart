@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../state/account_state.dart';
 import '../state/settings_state.dart';
+import '../widgets/cloud_status_card.dart';
 import '../widgets/page_body.dart';
-import 'login_page.dart';
 
-/// Pengaturan dan info aplikasi. Data akun ditampilkan pada Tahap 5.
+/// Data akun, status sinkronisasi, dan pengaturan.
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
@@ -29,20 +30,26 @@ class ProfilePage extends StatelessWidget {
       ),
     );
     if (shouldLogout != true || !context.mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => const LoginPage()),
-      (route) => false,
-    );
+    // AuthGate otomatis kembali ke halaman masuk.
+    await context.read<AccountState>().logout();
   }
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final user = context.watch<AccountState>().user;
+    // Sesaat setelah keluar, halaman ini masih digambar tanpa pengguna.
+    if (user == null) return const SizedBox.shrink();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Profil')),
       body: PageBody(
         children: [
+          Text(user.name, style: text.headlineSmall),
+          Text(user.email),
+          const SizedBox(height: 20),
+          CloudStatusCard(userId: user.id),
+          const SizedBox(height: 28),
           Text('Tema', style: text.titleMedium),
           const SizedBox(height: 12),
           // Consumer: hanya tombol pilihan tema yang membaca SettingsState.
@@ -58,6 +65,16 @@ class ProfilePage extends StatelessWidget {
               // read: dipakai di dalam aksi tombol, bukan untuk tampilan.
               onSelectionChanged: (choice) =>
                   context.read<SettingsState>().setThemeMode(choice.first),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Consumer<SettingsState>(
+            builder: (context, settings, child) => SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Pengingat'),
+              subtitle: const Text('Notifikasi sesuai jam setiap kebiasaan'),
+              value: settings.reminderOn,
+              onChanged: context.read<SettingsState>().setReminderOn,
             ),
           ),
           const SizedBox(height: 28),
