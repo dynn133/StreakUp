@@ -87,12 +87,9 @@ lib/
   state/      AuthState, HabitState, SettingsState (ChangeNotifier)
   services/   Auth, API, kutipan, Firestore, sinkronisasi, dan FCM
   storage/    PreferencesStorage, HabitDatabase
-  pages/      halaman aplikasi
+  pages/      halaman aplikasi  
   utils/      pembantu tanggal
 test/         helpers, unit, widget
 tool/         penguji Security Rules
 ```
 
-## Penggunaan alat bantu AI
-
-Kerangka, API, penyimpanan lokal, Firebase, dan test dibuat dengan bantuan Claude (Anthropic).
