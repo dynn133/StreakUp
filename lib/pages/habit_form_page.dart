@@ -3,8 +3,12 @@ import 'package:provider/provider.dart';
 
 import '../models/habit.dart';
 import '../state/habit_state.dart';
+import '../utils/date_text.dart';
+import '../utils/validators.dart';
+import '../widgets/page_body.dart';
 
-/// Form tambah kebiasaan, atau edit bila [habit] diisi.
+/// Form untuk menambah atau mengedit kebiasaan.
+/// Bila [habit] diisi, form dipakai untuk mengedit.
 class HabitFormPage extends StatefulWidget {
   const HabitFormPage({super.key, this.habit});
 
@@ -16,9 +20,23 @@ class HabitFormPage extends StatefulWidget {
 
 class _HabitFormPageState extends State<HabitFormPage> {
   final _formKey = GlobalKey<FormState>();
-  late final _name = TextEditingController(text: widget.habit?.name);
-  late int _target = widget.habit?.targetPerWeek ?? 7;
-  late int? _reminder = widget.habit?.reminderMinutes;
+  late final TextEditingController _name;
+  late HabitCategory _category;
+  late int _target;
+  TimeOfDay? _reminder;
+
+  /// Mencegah data tersimpan dua kali bila tombol ditekan cepat.
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final habit = widget.habit;
+    _name = TextEditingController(text: habit?.name);
+    _category = habit?.category ?? HabitCategory.belajar;
+    _target = habit?.targetPerWeek ?? 7;
+    _reminder = habit?.reminder;
+  }
 
   @override
   void dispose() {
@@ -26,43 +44,60 @@ class _HabitFormPageState extends State<HabitFormPage> {
     super.dispose();
   }
 
-  Future<void> _pickTime() async {
-    final minutes = _reminder ?? 7 * 60;
-    final picked = await showTimePicker(
+  Future<void> _pickReminder() async {
+    final time = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
+      initialTime: _reminder ?? const TimeOfDay(hour: 7, minute: 0),
+      helpText: 'Pilih jam pengingat',
+      hourLabelText: 'Jam',
+      minuteLabelText: 'Menit',
+      cancelText: 'Batal',
+      confirmText: 'Pilih',
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+        child: child!,
+      ),
     );
-    if (picked == null || !mounted) return;
-    setState(() => _reminder = picked.hour * 60 + picked.minute);
+    if (time == null || !mounted) return;
+    setState(() => _reminder = time);
   }
 
-  void _save() {
-    if (!_formKey.currentState!.validate()) return;
+  Future<void> _save() async {
+    if (_saving || !_formKey.currentState!.validate()) return;
+
+    final oldHabit = widget.habit;
+    final habit = Habit(
+      // Id lama dipertahankan saat mengedit agar centangnya tidak hilang.
+      id: oldHabit?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
+      name: _name.text.trim(),
+      category: _category,
+      targetPerWeek: _target,
+      reminder: _reminder,
+    );
+
     final state = context.read<HabitState>();
-    final name = _name.text.trim();
-    final existing = widget.habit;
-    if (existing == null) {
-      state.addHabit(
-        name: name,
-        targetPerWeek: _target,
-        reminderMinutes: _reminder,
-      );
-    } else {
-      state.updateHabit(
-        Habit(
-          id: existing.id,
-          name: name,
-          targetPerWeek: _target,
-          reminderMinutes: _reminder,
-        ),
+    _saving = true;
+    try {
+      if (oldHabit == null) {
+        await state.add(habit);
+      } else {
+        await state.update(habit);
+      }
+      if (mounted) Navigator.of(context).pop();
+    } catch (_) {
+      _saving = false;
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Gagal menyimpan. Coba lagi.')),
       );
     }
-    Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
     final reminder = _reminder;
+
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -71,22 +106,35 @@ class _HabitFormPageState extends State<HabitFormPage> {
       ),
       body: Form(
         key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
+        child: PageBody(
           children: [
             TextFormField(
-              key: const Key('habitName'),
               controller: _name,
-              maxLength: 50,
+              validator: validateName,
+              maxLength: 40,
+              textCapitalization: TextCapitalization.sentences,
               decoration: const InputDecoration(
                 labelText: 'Nama kebiasaan',
                 hintText: 'Contoh: Belajar 30 menit',
               ),
-              validator: (value) =>
-                  (value ?? '').trim().isEmpty ? 'Nama wajib diisi' : null,
             ),
-            const SizedBox(height: 16),
-            Text('Target: $_target hari per minggu'),
+            const SizedBox(height: 12),
+            Text('Jenis', style: text.titleMedium),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final category in HabitCategory.values)
+                  ChoiceChip(
+                    label: Text(category.label),
+                    selected: category == _category,
+                    onSelected: (_) => setState(() => _category = category),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            Text('Target: $_target hari per minggu', style: text.titleMedium),
             Slider(
               value: _target.toDouble(),
               min: 1,
@@ -95,27 +143,25 @@ class _HabitFormPageState extends State<HabitFormPage> {
               label: '$_target',
               onChanged: (value) => setState(() => _target = value.round()),
             ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Jam pengingat'),
-              subtitle: Text(
-                reminder == null
-                    ? 'Tanpa pengingat'
-                    : TimeOfDay(
-                        hour: reminder ~/ 60,
-                        minute: reminder % 60,
-                      ).format(context),
+            const SizedBox(height: 12),
+            Card(
+              child: ListTile(
+                onTap: _pickReminder,
+                leading: const Icon(Icons.alarm_rounded),
+                title: const Text('Jam pengingat'),
+                subtitle: Text(
+                  reminder == null ? 'Belum diatur' : formatTime(reminder),
+                ),
+                trailing: reminder == null
+                    ? null
+                    : IconButton(
+                        tooltip: 'Hapus jam pengingat',
+                        icon: const Icon(Icons.close_rounded),
+                        onPressed: () => setState(() => _reminder = null),
+                      ),
               ),
-              trailing: reminder == null
-                  ? const Icon(Icons.schedule)
-                  : IconButton(
-                      tooltip: 'Hapus pengingat',
-                      icon: const Icon(Icons.close),
-                      onPressed: () => setState(() => _reminder = null),
-                    ),
-              onTap: _pickTime,
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 28),
             FilledButton(onPressed: _save, child: const Text('Simpan')),
           ],
         ),

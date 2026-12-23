@@ -3,111 +3,123 @@ import 'package:provider/provider.dart';
 
 import '../models/habit.dart';
 import '../state/habit_state.dart';
-import '../utils/date_helper.dart';
+import '../utils/date_text.dart';
+import '../widgets/category_icon.dart';
+import '../widgets/number_card.dart';
+import '../widgets/page_body.dart';
+import '../widgets/week_checks.dart';
 import 'habit_form_page.dart';
 
+/// Rincian satu kebiasaan yang diterima dari halaman sebelumnya.
 class HabitDetailPage extends StatelessWidget {
   const HabitDetailPage({super.key, required this.habit});
 
   final Habit habit;
 
-  Future<void> _confirmDelete(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
+  void _openEdit(BuildContext context, Habit current) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => HabitFormPage(habit: current)),
+    );
+  }
+
+  Future<void> _confirmDelete(BuildContext context, Habit current) async {
+    final shouldDelete = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Hapus kebiasaan?'),
-        content: const Text('Riwayat centangnya juga akan terhapus.'),
+        content: Text('"${current.name}" dan semua centangnya akan dihapus.'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
+            onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Batal'),
           ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('Hapus'),
           ),
         ],
       ),
     );
-    if (confirmed != true || !context.mounted) return;
-    context.read<HabitState>().deleteHabit(habit.id);
-    Navigator.of(context).pop();
+    if (shouldDelete != true || !context.mounted) return;
+    await context.read<HabitState>().delete(current.id);
+    if (context.mounted) Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
     final state = context.watch<HabitState>();
-    // Ambil versi terbaru karena data bisa berubah setelah halaman Edit.
+    // Data terbaru dipakai agar hasil edit langsung terlihat. Bila sudah
+    // dihapus, data awal dipakai sampai halaman ini selesai tertutup.
     final current = state.findById(habit.id) ?? habit;
+    final reminder = current.reminder;
+    final text = Theme.of(context).textTheme;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Detail kebiasaan'),
+        title: const Text('Detail'),
         actions: [
           IconButton(
             tooltip: 'Edit',
-            icon: const Icon(Icons.edit),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => HabitFormPage(habit: current),
-              ),
-            ),
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: () => _openEdit(context, current),
           ),
           IconButton(
             tooltip: 'Hapus',
-            icon: const Icon(Icons.delete),
-            onPressed: () => _confirmDelete(context),
+            icon: const Icon(Icons.delete_outline_rounded),
+            onPressed: () => _confirmDelete(context, current),
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+      body: PageBody(
         children: [
-          Text(current.name, style: Theme.of(context).textTheme.headlineSmall),
-          const SizedBox(height: 16),
-          _InfoRow('Pengingat', current.reminderLabel),
-          _InfoRow('Beruntun', '${state.streak(current.id)} hari'),
-          _InfoRow(
-            'Minggu ini',
-            '${state.doneThisWeek(current.id)} dari '
-                '${current.targetPerWeek} hari',
+          Row(
+            children: [
+              CategoryIcon(current.category),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(current.name, style: text.titleLarge),
+                    Text(current.category.label),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 16),
-          Text(
-            '7 hari terakhir',
-            style: Theme.of(context).textTheme.titleMedium,
+          const SizedBox(height: 20),
+          Row(
+            spacing: 12,
+            children: [
+              Expanded(
+                child: NumberCard(
+                  value: '${state.streakOf(current.id)}',
+                  label: 'Hari beruntun',
+                ),
+              ),
+              Expanded(
+                child: NumberCard(
+                  value:
+                      '${state.doneThisWeek(current.id)}/${current.targetPerWeek}',
+                  label: 'Minggu ini',
+                ),
+              ),
+            ],
           ),
-          for (var i = 0; i < 7; i++)
-            _dayTile(context, current, addDays(state.today, -i)),
-        ],
-      ),
-    );
-  }
-
-  Widget _dayTile(BuildContext context, Habit current, DateTime day) {
-    return CheckboxListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text(longDate(day)),
-      value: context.read<HabitState>().isDone(current.id, day),
-      onChanged: (_) => context.read<HabitState>().toggle(current.id, day),
-    );
-  }
-}
-
-class _InfoRow extends StatelessWidget {
-  const _InfoRow(this.label, this.value);
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          Expanded(child: Text(label)),
-          Text(value, style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 24),
+          Text('Centang minggu ini', style: text.titleMedium),
+          const SizedBox(height: 12),
+          WeekChecks(habitId: current.id),
+          const SizedBox(height: 24),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.alarm_rounded),
+              title: const Text('Jam pengingat'),
+              subtitle: Text(
+                reminder == null ? 'Belum diatur' : formatTime(reminder),
+              ),
+            ),
+          ),
         ],
       ),
     );
