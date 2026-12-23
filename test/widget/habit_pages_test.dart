@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kebiasaanku/state/habit_state.dart';
 
 import '../helpers/fake_database.dart';
 import '../helpers/test_app.dart';
@@ -134,7 +133,7 @@ void main() {
     tester,
   ) async {
     final db = FakeDatabase([])..failWrites = true;
-    await login(tester, habits: HabitState(db, clock: () => thursday));
+    await login(tester, habits: await openHabits(db));
     await tester.tap(find.text('Tambah kebiasaan'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField), 'Tidur jam 10');

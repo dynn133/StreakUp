@@ -70,8 +70,7 @@ void main() {
 
   test('tampilan tidak berubah bila database gagal menulis', () async {
     final db = FakeDatabase([belajar]);
-    state = HabitState(db, clock: () => thursday);
-    await state.load();
+    state = await openHabits(db);
     db.failWrites = true;
 
     await expectLater(state.toggle('belajar', today), throwsException);

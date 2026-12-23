@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kebiasaanku/utils/habit_stats.dart';
 
@@ -26,6 +27,20 @@ void main() {
       final days = {dec(31), DateTime(2027, 1, 1)};
       expect(countStreak(days, DateTime(2027, 1, 1)), 2);
     });
+  });
+
+  test('nextReminder: hari ini, atau besok bila sudah lewat atau selesai', () {
+    const seven = TimeOfDay(hour: 7, minute: 0);
+    final morning = DateTime(2026, 12, 31, 6);
+    final evening = DateTime(2026, 12, 31, 20);
+
+    expect(
+      nextReminder(seven, now: morning, doneToday: false),
+      DateTime(2026, 12, 31, 7),
+    );
+    final tomorrow = DateTime(2027, 1, 1, 7);
+    expect(nextReminder(seven, now: morning, doneToday: true), tomorrow);
+    expect(nextReminder(seven, now: evening, doneToday: false), tomorrow);
   });
 
   test('weekOf berisi Senin sampai Minggu, juga saat berganti tahun', () {

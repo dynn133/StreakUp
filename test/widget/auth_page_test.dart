@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kebiasaanku/models/app_user.dart';
 
 import '../helpers/test_app.dart';
 
@@ -58,5 +59,60 @@ void main() {
     await tester.tap(find.byTooltip('Sembunyikan'));
     await tester.pump();
     expect(hidden(), isTrue);
+  });
+
+  testWidgets('login dengan sandi salah menampilkan pesan', (tester) async {
+    await openApp(tester);
+    await tester.enterText(find.byType(TextFormField).at(0), 'a@contoh.com');
+    await tester.enterText(find.byType(TextFormField).at(1), 'salahsekali');
+    await tester.tap(find.text('Masuk'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Email atau kata sandi salah.'), findsOneWidget);
+    expect(find.text('Masuk'), findsOneWidget);
+  });
+
+  testWidgets('sesi yang masih ada langsung membuka Beranda', (tester) async {
+    await openApp(
+      tester,
+      signedIn: const AppUser(id: 'u1', name: 'Udin', email: 'a@contoh.com'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Kebiasaan hari ini'), findsOneWidget);
+  });
+
+  group('daftar', () {
+    Future<void> register(WidgetTester tester, String email) async {
+      await openApp(tester);
+      await tester.tap(find.text('Belum punya akun? Daftar'));
+      await tester.pumpAndSettle();
+      final fields = find.byType(TextFormField);
+      for (final (index, text) in [
+        'Udin',
+        email,
+        'rahasia',
+        'rahasia',
+      ].indexed) {
+        await tester.enterText(fields.at(index), text);
+      }
+      await tester.ensureVisible(find.text('Daftar'));
+      await tester.tap(find.text('Daftar'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('berhasil langsung membuka Beranda', (tester) async {
+      await register(tester, 'baru@contoh.com');
+      expect(find.text('Buat akun'), findsNothing);
+      await tester.tap(find.text('Profil'));
+      await tester.pumpAndSettle();
+      expect(find.text('Udin'), findsOneWidget);
+      expect(find.text('baru@contoh.com'), findsOneWidget);
+    });
+
+    testWidgets('email yang sudah dipakai ditolak', (tester) async {
+      await register(tester, 'ada@contoh.com');
+      expect(find.text('Email sudah terdaftar.'), findsOneWidget);
+      expect(find.text('Buat akun'), findsOneWidget);
+    });
   });
 }

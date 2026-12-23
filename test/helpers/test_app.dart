@@ -3,17 +3,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:kebiasaanku/main.dart';
+import 'package:kebiasaanku/models/app_user.dart';
 import 'package:kebiasaanku/models/habit.dart';
 import 'package:kebiasaanku/services/api_service.dart';
+import 'package:kebiasaanku/services/cloud_service.dart';
 import 'package:kebiasaanku/services/quote_repository.dart';
+import 'package:kebiasaanku/state/account_state.dart';
 import 'package:kebiasaanku/state/habit_state.dart';
 import 'package:kebiasaanku/state/settings_state.dart';
+import 'package:kebiasaanku/storage/database_helper.dart';
 import 'package:kebiasaanku/storage/settings_storage.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import 'fake_database.dart';
+import 'fake_services.dart';
 
 /// Hari yang dipakai semua test: Kamis, 24 Desember 2026.
 final thursday = DateTime(2026, 12, 24, 9);
@@ -35,9 +40,12 @@ const olahraga = Habit(
 /// State dengan tanggal tetap dan kebiasaan yang diberikan.
 Future<HabitState> makeHabits([
   List<Habit> habits = const [belajar, olahraga],
-]) async {
-  final state = HabitState(FakeDatabase(habits), clock: () => thursday);
-  await state.load();
+]) => openHabits(FakeDatabase(habits));
+
+/// Membuka data pengguna u1 dari [db] tanpa sinkronisasi.
+Future<HabitState> openHabits(DatabaseHelper db) async {
+  final state = HabitState(db, FakeSync(), clock: () => thursday);
+  await state.openUser('u1');
   return state;
 }
 
@@ -60,21 +68,28 @@ Future<http.Response> quoteResponse(http.Request request) async =>
 Future<void> openApp(
   WidgetTester tester, {
   HabitState? habits,
+  AppUser? signedIn,
   MockClientHandler server = quoteResponse,
 }) async {
   final habitState = habits ?? await makeHabits();
   final settings = makeSettings();
+  final account = AccountState(FakeAuth(signedIn), FakeMessaging(), habitState);
   final api = ApiService(client: MockClient(server));
   await tester.pumpWidget(
     MultiProvider(
       providers: [
+        ChangeNotifierProvider.value(value: account),
         ChangeNotifierProvider.value(value: habitState),
         ChangeNotifierProvider.value(value: settings),
+        Provider<CloudService>(create: (_) => FakeCloud()),
         Provider(create: (_) => QuoteRepository(api, SettingsStorage())),
       ],
       child: const KebiasaanKuApp(),
     ),
   );
+  // Menunggu AuthGate selesai memeriksa sesi.
+  await tester.pump();
+  await tester.pump();
 }
 
 /// Membuka aplikasi lalu masuk sampai halaman Beranda.
