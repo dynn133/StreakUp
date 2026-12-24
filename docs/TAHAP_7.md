@@ -78,9 +78,9 @@ keytool -printcert -jarfile build/app/outputs/bundle/release/app-release.aab
 
 ## 4. Hasil tes versi release
 
-Dites pada 25 Desember 2026 di HP Android 16, dengan Firebase asli. Kode dan
-pengaturannya sama dengan rilis, tetapi APK percobaan ini masih memakai kunci
-debug.
+Dites pada 25 Desember 2026 di HP Android 16, dengan Firebase asli. Tabel ini dari
+APK percobaan dengan kunci debug. Hasil APK akhir yang bertanda tangan sendiri ada
+di [LAPORAN_PROGRES.md](LAPORAN_PROGRES.md) bagian 14.
 
 | Yang dites | Hasil |
 |---|---|
@@ -96,8 +96,9 @@ debug.
 
 | Hasil build | Ukuran |
 |---|---|
-| APK debug | 161,9 MB |
+| APK debug | 179,7 MB |
 | APK release | 56,3 MB |
+| AAB release | 56,0 MB |
 
 APK debug besar karena membawa alat bantu pengembangan. Versi release
 dikompilasi, lalu kode dan gambar yang tidak dipakai dibuang.
@@ -130,7 +131,8 @@ Dependency baru, hanya untuk pengembangan: `flutter_launcher_icons` dan
 - [x] Nama, ikon, splash, dan versi diatur
 - [x] Semua fitur jalan di versi release
 - [x] `key.properties` dan `.jks` diabaikan Git
-- [ ] Keystore dibuat dan salinannya disimpan
-- [ ] APK dan AAB ditandatangani dengan keystore sendiri
-- [ ] APK akhir dipasang dan dibuka di HP
+- [x] Keystore dibuat
+- [ ] Salinan keystore dan kata sandinya disimpan di tempat aman
+- [x] APK dan AAB ditandatangani dengan keystore sendiri
+- [x] APK akhir dipasang dan dibuka di HP
 - [ ] Tag `v1.0.0` diunggah ke GitHub

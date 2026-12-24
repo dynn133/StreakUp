@@ -1,8 +1,8 @@
 # Catatan Perubahan
 
-Urut dari yang terbaru. Bagian bertanda **belum di-commit** hanya ada di laptop.
+Urut dari yang terbaru.
 
-## 25 Desember 2026: Audit (belum di-commit)
+## 25 Desember 2026: Audit
 
 **Diperbaiki**
 
@@ -27,23 +27,24 @@ Urut dari yang terbaru. Bagian bertanda **belum di-commit** hanya ada di laptop.
 
 Database, Security Rules, dan dependency tidak berubah selama audit.
 
-## 25 Desember 2026: Username dan umur (belum di-commit)
+## 25 Desember 2026: Username dan umur
 
 - Isian username dan umur di Daftar dan Profil.
 - `firestore.rules` mengizinkan dan memeriksa keduanya. Sudah dipasang ke server.
 - Token FCM disimpan dengan `merge`, supaya username dan umur tidak terhapus.
 
-## 25 Desember 2026: Halaman Profil (belum di-commit)
+## 25 Desember 2026: Halaman Profil
 
 - Avatar, statistik, empat status sinkronisasi, izin notifikasi, dan Tentang
   aplikasi. Rincian: [PROFIL.md](PROFIL.md).
 
-## 25 Desember 2026: Tahap 7, rilis (belum di-commit, belum selesai)
+## 25 Desember 2026: Tahap 7, rilis
 
 - Ikon, splash, versi 1.0.0, pengaturan tanda tangan, dan pengecilan ukuran.
+- APK dan AAB ditandatangani dengan keystore sendiri.
   Rincian: [TAHAP_7.md](TAHAP_7.md).
 
-## 25 Desember 2026: Tahap 6, testing (belum di-commit)
+## 25 Desember 2026: Tahap 6, testing
 
 - Integration test dan temuan DevTools.
 - Centang kemarin tidak lagi tampil saat aplikasi dibuka keesokan harinya.

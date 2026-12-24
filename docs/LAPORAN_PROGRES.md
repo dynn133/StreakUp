@@ -14,10 +14,10 @@ reviewer yang tidak bisa membuka laptop atau HP penguji.
 
 **Yang perlu diketahui reviewer lebih dulu**
 
-- Semua syarat teknis fitur sudah berjalan. Yang tersisa terutama rilis akhir,
-  Rules Playground, dan berkas pengumpulan.
-- Kode sejak Tahap 6 **belum di-commit**. Branch `v2` di GitHub masih berisi
-  kondisi Tahap 5, jadi isinya berbeda dengan laporan ini.
+- Semua syarat teknis fitur sudah berjalan, dan APK akhir sudah dites di HP. Yang
+  tersisa terutama Rules Playground dan berkas pengumpulan.
+- Kode yang dijelaskan di sini ada di branch `v2` di GitHub, mulai commit
+  `e874a2e`.
 - Data pada test otomatis adalah tiruan. Tes di HP memakai Firebase asli, kecuali
   disebut lain.
 
@@ -42,7 +42,7 @@ reviewer yang tidak bisa membuka laptop atau HP penguji.
 | Syafaruddin | 241011008 | Belum diisi kelompok |
 | Zahrah Firdauzi | 241011040 | Belum diisi kelompok |
 
-Riwayat Git di semua branch berisi 18 commit: 17 atas nama Syafaruddin dan 1 atas nama akun
+Riwayat Git di semua branch berisi 19 commit: 18 atas nama Syafaruddin dan 1 atas nama akun
 `dynn13`. Belum ada commit atas nama Zahrah.
 
 ## 3. Deskripsi aplikasi
@@ -78,6 +78,7 @@ Rincian buktinya ada di [AUDIT_FITUR.md](AUDIT_FITUR.md).
 | Username dan umur | `UserProfile`, tersimpan di Firebase asli | SELESAI |
 | Tema terang dan gelap | `AppTheme`, `SettingsState.setThemeMode` | SELESAI |
 | Unit, widget, dan integration test | 53, 47, dan 1 test lulus | SELESAI |
+| APK dan AAB release | Bertanda tangan keystore sendiri, APK dites di HP | SELESAI |
 | Temuan DevTools | Empat panel, lihat [TAHAP_6.md](TAHAP_6.md) | SELESAI |
 
 ## 5. Fitur yang masih dikerjakan
@@ -85,17 +86,15 @@ Rincian buktinya ada di [AUDIT_FITUR.md](AUDIT_FITUR.md).
 | Bagian | Sudah ada | Kurangnya | Status |
 |---|---|---|---|
 | Security Rules | Terpasang di server, 25 uji di emulator lulus | Uji di Rules Playground, yang diwajibkan soal | SEBAGIAN |
-| Rilis APK | APK release jalan di HP, memakai kunci debug | Keystore sendiri | SEBAGIAN |
 | README | Deskripsi, fitur, cara menjalankan, endpoint, struktur data | Pembagian tugas | SEBAGIAN |
-| Presentasi | 10 slide dengan catatan pembicara | Jumlah test di slide masih angka lama | SEBAGIAN |
+| Presentasi | 10 slide dengan catatan pembicara | Perlu dibaca dan disetujui kelompok | SEBAGIAN |
 | Laporan PDF | Draf | Isinya masih menjelaskan versi lama aplikasi | SEBAGIAN |
 
 ## 6. Fitur yang belum dibuat
 
 | Bagian | Diwajibkan soal? | Status |
 |---|---|---|
-| AAB release | Ya | BELUM |
-| Tag `v1.0.0` | Ya | BELUM |
+| Tag `v1.0.0` | Ya, dibuat setelah commit laporan ini | PERLU VERIFIKASI |
 | Video demo 3 sampai 5 menit | Ya | BELUM |
 | Lupa kata sandi | Tidak | BELUM |
 | Foto profil (sekarang huruf pertama nama) | Tidak | BELUM |
@@ -271,8 +270,10 @@ Dijalankan pada 25 Desember 2026, setelah perbaikan audit.
 | Integration test di HP | 1 lulus, dengan akun dan server tiruan |
 | Cakupan kode unit dan widget test | 87,9% (1350 dari 1535 baris) |
 | Uji Security Rules di emulator | 25 dari 25 lulus |
-| `flutter build apk --debug` | Berhasil, 188,4 MB |
-| `flutter build apk --release` | Berhasil, 56,3 MB, memakai kunci debug |
+| `flutter build apk --debug` | Berhasil, 179,7 MB |
+| `flutter build apk --release` | Berhasil, 56,3 MB |
+| `flutter build appbundle --release` | Berhasil, 56,0 MB |
+| Tanda tangan APK dan AAB | `CN=Syafaruddin, OU=KebiasaanKu, C=ID`, sidik jari keduanya sama |
 
 - Perangkat: Android 16, layar 1220x2712, 120 Hz.
 - `cloud_service.dart`, `messaging_service.dart`, dan `reminder_service.dart`
@@ -280,7 +281,20 @@ Dijalankan pada 25 Desember 2026, setelah perbaikan audit.
 - `test/widget/responsive_test.dart` membuka semua halaman pada lima ukuran layar
   (320 sampai 800 dp), huruf sampai 200%, kedua tema. Kontras teks ikut diperiksa.
 
-**Belum diuji:** AAB, HP selain satu perangkat ini, dan HP yang di-restart.
+APK akhir dites di HP dengan Firebase asli, setelah aplikasi lama dihapus:
+
+| Yang dites | Hasil |
+|---|---|
+| Pasang baru dan masuk dengan akun lama | Kebiasaan, centang, username, dan umur kembali dari server |
+| Tambah, centang, dan hapus kebiasaan | Lulus, statistik dan server ikut berubah |
+| Pengingat pukul 03:14, aplikasi ditutup | Muncul pukul 03:14:01 |
+| Sesi masuk setelah aplikasi ditutup | Tetap aktif |
+| Crash dan penolakan server di log | Tidak ada |
+
+FCM, REST API, dan mode pesawat dites pada APK sebelumnya, dari kode yang sama atau
+lebih lama. Pada APK akhir belum diulang.
+
+**Belum diuji:** AAB di Google Play, HP selain satu perangkat ini, dan HP yang di-restart.
 
 ## 15. Bug yang ditemukan
 
@@ -364,14 +378,13 @@ Perubahan sebelum audit ada di [CATATAN_PERUBAHAN.md](CATATAN_PERUBAHAN.md).
 
 Urut dari yang paling penting. Batas pengumpulan: 26 Desember 2026.
 
-1. Commit dan push semua perubahan. Zahrah juga perlu commit dari akunnya sendiri.
-2. Buat keystore dengan `tool/buat_keystore.ps1`, lalu build APK dan AAB.
-3. Pasang APK akhir di HP, lalu beri tag `v1.0.0`.
-4. Uji Rules Playground: pemilik, akun lain, dan tanpa login. Foto hasilnya.
-5. Foto notifikasi FCM di panel notifikasi.
-6. Isi pembagian tugas di README dan laporan.
-7. Tulis ulang laporan PDF, lalu perbarui jumlah test di slide.
-8. Rekam video demo dari versi release.
-9. Restart HP untuk memastikan pengingat, dengan "Mulai otomatis" dinyalakan.
+1. Beri tag `v1.0.0`.
+2. Zahrah melakukan commit dari akunnya sendiri.
+3. Uji Rules Playground: pemilik, akun lain, dan tanpa login. Foto hasilnya.
+4. Foto notifikasi FCM di panel notifikasi.
+5. Isi pembagian tugas di README dan laporan.
+6. Tulis ulang laporan PDF.
+7. Rekam video demo dari versi release.
+8. Restart HP untuk memastikan pengingat, dengan "Mulai otomatis" dinyalakan.
 
 Kode dan dokumentasi disusun dengan bantuan AI (Claude).
