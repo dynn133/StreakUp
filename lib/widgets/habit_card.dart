@@ -5,6 +5,7 @@ import '../models/habit.dart';
 import '../pages/habit_detail_page.dart';
 import '../state/habit_state.dart';
 import 'category_icon.dart';
+import 'save_or_warn.dart';
 
 /// Kartu satu kebiasaan. Kartu ditekan untuk membuka detail, sedangkan
 /// lingkaran di kanan ditekan untuk mencentang hari ini.
@@ -43,7 +44,7 @@ class HabitCard extends StatelessWidget {
           color: Theme.of(context).colorScheme.primary,
           icon: Icon(done ? Icons.check_circle_rounded : Icons.circle_outlined),
           onPressed: () =>
-              context.read<HabitState>().toggle(habit.id, state.today),
+              saveOrWarn(context, () => state.toggle(habit.id, state.today)),
         ),
       ),
     );

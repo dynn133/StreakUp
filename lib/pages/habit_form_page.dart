@@ -6,6 +6,7 @@ import '../state/habit_state.dart';
 import '../utils/date_text.dart';
 import '../utils/validators.dart';
 import '../widgets/page_body.dart';
+import '../widgets/save_or_warn.dart';
 
 /// Form untuk menambah atau mengedit kebiasaan.
 /// Bila [habit] diisi, form dipakai untuk mengedit.
@@ -77,20 +78,12 @@ class _HabitFormPageState extends State<HabitFormPage> {
 
     final state = context.read<HabitState>();
     _saving = true;
-    try {
-      if (oldHabit == null) {
-        await state.add(habit);
-      } else {
-        await state.update(habit);
-      }
-      if (mounted) Navigator.of(context).pop();
-    } catch (_) {
-      _saving = false;
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Gagal menyimpan. Coba lagi.')),
-      );
-    }
+    final saved = await saveOrWarn(
+      context,
+      () => oldHabit == null ? state.add(habit) : state.update(habit),
+    );
+    _saving = false;
+    if (saved && mounted) Navigator.of(context).pop();
   }
 
   @override

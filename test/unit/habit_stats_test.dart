@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kebiasaanku/models/reminder.dart';
 import 'package:kebiasaanku/utils/habit_stats.dart';
 
 void main() {
@@ -29,18 +30,50 @@ void main() {
     });
   });
 
-  test('nextReminder: hari ini, atau besok bila sudah lewat atau selesai', () {
+  test('longestStreak mengingat rangkaian terpanjang yang sudah putus', () {
+    expect(longestStreak({}), 0);
+    expect(longestStreak({dec(1), dec(2), dec(3), dec(10), dec(24)}), 3);
+    expect(longestStreak({dec(30), dec(31), DateTime(2027, 1, 1)}), 3);
+  });
+
+  group('reminderTimes', () {
     const seven = TimeOfDay(hour: 7, minute: 0);
     final morning = DateTime(2026, 12, 31, 6);
     final evening = DateTime(2026, 12, 31, 20);
 
-    expect(
-      nextReminder(seven, now: morning, doneToday: false),
-      DateTime(2026, 12, 31, 7),
-    );
-    final tomorrow = DateTime(2027, 1, 1, 7);
-    expect(nextReminder(seven, now: morning, doneToday: true), tomorrow);
-    expect(nextReminder(seven, now: evening, doneToday: false), tomorrow);
+    test('harian mulai hari ini bila jamnya belum lewat', () {
+      final times = reminderTimes(seven, now: morning, doneToday: false);
+      expect(times.single, (
+        time: DateTime(2026, 12, 31, 7),
+        repeat: ReminderRepeat.daily,
+      ));
+    });
+
+    test('harian mulai besok bila jamnya sudah lewat', () {
+      for (final done in [true, false]) {
+        final times = reminderTimes(seven, now: evening, doneToday: done);
+        expect(times.single, (
+          time: DateTime(2027, 1, 1, 7),
+          repeat: ReminderRepeat.daily,
+        ));
+      }
+    });
+
+    test('melewati hari ini bila sudah dicentang, lalu muncul setiap hari', () {
+      final times = reminderTimes(seven, now: morning, doneToday: true);
+      expect(times.map((t) => t.time), [
+        for (var i = 1; i <= 7; i++) DateTime(2026, 12, 31 + i, 7),
+      ]);
+      // Hari ini (Kamis) tidak boleh diulang mingguan, karena plugin akan
+      // memunculkannya hari ini juga.
+      final weekly = times.where((t) => t.repeat == ReminderRepeat.weekly);
+      expect(weekly.map((t) => t.time.weekday).toSet(), hasLength(6));
+      expect(
+        weekly.map((t) => t.time.weekday),
+        isNot(contains(morning.weekday)),
+      );
+      expect(times.last.repeat, ReminderRepeat.once);
+    });
   });
 
   test('weekOf berisi Senin sampai Minggu, juga saat berganti tahun', () {

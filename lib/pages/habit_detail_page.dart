@@ -7,6 +7,7 @@ import '../utils/date_text.dart';
 import '../widgets/category_icon.dart';
 import '../widgets/number_card.dart';
 import '../widgets/page_body.dart';
+import '../widgets/save_or_warn.dart';
 import '../widgets/week_checks.dart';
 import 'habit_form_page.dart';
 
@@ -41,8 +42,9 @@ class HabitDetailPage extends StatelessWidget {
       ),
     );
     if (shouldDelete != true || !context.mounted) return;
-    await context.read<HabitState>().delete(current.id);
-    if (context.mounted) Navigator.of(context).pop();
+    final state = context.read<HabitState>();
+    final deleted = await saveOrWarn(context, () => state.delete(current.id));
+    if (deleted && context.mounted) Navigator.of(context).pop();
   }
 
   @override

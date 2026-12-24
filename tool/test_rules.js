@@ -35,6 +35,7 @@ const habit = {
   reminder_minutes: null,
 };
 const check = { habit_id: 'h1', date: '2026-12-24', done: 1 };
+const profile = { username: 'udin_01', age: 20 };
 const habitPath = 'users/udin/habits/h1';
 const checkPath = 'users/udin/checks/h1_2026-12-24';
 
@@ -44,6 +45,12 @@ const cases = [
   ['pemilik menulis centang', true, 'PATCH', checkPath, 'udin', check],
   ['pemilik menyimpan token', true, 'PATCH', 'users/udin', 'udin', { fcm_token: 't' }],
   ['pemilik menghapus token', true, 'PATCH', 'users/udin', 'udin', { fcm_token: null }],
+  ['pemilik menyimpan profil', true, 'PATCH', 'users/udin', 'udin', profile],
+  ['profil bersama token', true, 'PATCH', 'users/udin', 'udin', { ...profile, fcm_token: 't' }],
+  ['akun lain mengubah profil', false, 'PATCH', 'users/udin', 'lain', profile],
+  ['username dengan spasi', false, 'PATCH', 'users/udin', 'udin', { ...profile, username: 'u din' }],
+  ['umur 200', false, 'PATCH', 'users/udin', 'udin', { ...profile, age: 200 }],
+  ['umur berupa tulisan', false, 'PATCH', 'users/udin', 'udin', { ...profile, age: '20' }],
   ['pemilik membaca daftar', true, 'GET', 'users/udin/habits', 'udin'],
   ['akun lain membaca kebiasaan', false, 'GET', habitPath, 'lain'],
   ['akun lain membaca daftar centang', false, 'GET', 'users/udin/checks', 'lain'],

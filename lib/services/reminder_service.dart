@@ -22,6 +22,19 @@ class ReminderService {
     ),
   );
 
+  AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >();
+
+  /// Apakah Android mengizinkan aplikasi ini menampilkan notifikasi.
+  Future<bool> isAllowed() async =>
+      await _android?.areNotificationsEnabled() ?? false;
+
+  /// Meminta izin notifikasi. Hasilnya false bila pengguna menolak.
+  Future<bool> requestPermission() async =>
+      await _android?.requestNotificationsPermission() ?? false;
+
   /// Mengganti semua jadwal lama dengan [reminders].
   /// Dikerjakan bergantian agar dua perubahan cepat tidak saling menimpa.
   Future<void> replaceAll(List<Reminder> reminders) => _queue = _queue
@@ -44,33 +57,36 @@ class ReminderService {
 
     final zone = await FlutterTimezone.getLocalTimezone();
     final location = tz.getLocation(zone.identifier);
-    final exact = await _plugin
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >()
-        ?.canScheduleExactNotifications();
+    final exact = await _android?.canScheduleExactNotifications();
 
-    for (final (index, reminder) in reminders.indexed) {
-      final time = reminder.time;
-      await _plugin.zonedSchedule(
-        id: index,
-        title: reminder.title,
-        body: 'Waktunya menjalankan kebiasaanmu.',
-        scheduledDate: tz.TZDateTime(
-          location,
-          time.year,
-          time.month,
-          time.day,
-          time.hour,
-          time.minute,
-        ),
-        notificationDetails: _details,
-        androidScheduleMode: exact ?? false
-            ? AndroidScheduleMode.exactAllowWhileIdle
-            : AndroidScheduleMode.inexactAllowWhileIdle,
-        // Diulang setiap hari pada jam yang sama.
-        matchDateTimeComponents: DateTimeComponents.time,
-      );
+    var id = 0;
+    for (final reminder in reminders) {
+      for (final (:time, :repeat) in reminder.times) {
+        await _plugin.zonedSchedule(
+          id: id++,
+          title: reminder.title,
+          body: 'Waktunya menjalankan kebiasaanmu.',
+          scheduledDate: tz.TZDateTime(
+            location,
+            time.year,
+            time.month,
+            time.day,
+            time.hour,
+            time.minute,
+          ),
+          notificationDetails: _details,
+          androidScheduleMode: exact ?? false
+              ? AndroidScheduleMode.exactAllowWhileIdle
+              : AndroidScheduleMode.inexactAllowWhileIdle,
+          // Bila diulang, plugin hanya memakai jam (dan harinya), bukan
+          // tanggalnya. Lihat reminderTimes().
+          matchDateTimeComponents: switch (repeat) {
+            ReminderRepeat.once => null,
+            ReminderRepeat.daily => DateTimeComponents.time,
+            ReminderRepeat.weekly => DateTimeComponents.dayOfWeekAndTime,
+          },
+        );
+      }
     }
   }
 }

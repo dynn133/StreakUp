@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
@@ -38,6 +39,9 @@ class HabitState extends ChangeNotifier {
   /// Jumlah perubahan yang belum terkirim ke server.
   int get pendingCount => _pendingCount;
 
+  /// Dipisahkan dari notifyListeners() agar hanya kartu status yang berubah.
+  ValueListenable<SyncStatus> get syncStatus => _sync.status;
+
   /// Mengembalikan null bila kebiasaan sudah dihapus.
   Habit? findById(String id) {
     for (final habit in _habits) {
@@ -57,15 +61,23 @@ class HabitState extends ChangeNotifier {
   int doneThisWeek(String id) =>
       weekOf(today).where((day) => isDone(id, day)).length;
 
+  /// Jumlah semua centang dari semua kebiasaan yang masih ada.
+  int get totalDone =>
+      _doneDays.values.fold(0, (total, days) => total + days.length);
+
+  /// Streak terpanjang yang pernah dicapai dari semua kebiasaan.
+  int get bestStreak =>
+      _doneDays.values.fold(0, (best, days) => max(best, longestStreak(days)));
+
   int streakOf(String id) => countStreak(_doneDays[id] ?? {}, today);
 
-  /// Pengingat berikutnya untuk setiap kebiasaan yang memakai jam pengingat.
+  /// Jadwal pengingat untuk setiap kebiasaan yang memakai jam pengingat.
   List<Reminder> get reminders => [
     for (final habit in _habits)
       if (habit.reminder case final time?)
         Reminder(
           title: habit.name,
-          time: nextReminder(
+          times: reminderTimes(
             time,
             now: _clock(),
             doneToday: isDone(habit.id, today),
@@ -83,6 +95,12 @@ class HabitState extends ChangeNotifier {
     _sync.start(userId, onChanged: _reload);
   }
 
+  /// Menyambung ulang ke server saat pengguna menekan Coba lagi.
+  void retrySync() {
+    final userId = _userId;
+    if (userId != null) _sync.start(userId, onChanged: _reload);
+  }
+
   /// Mengosongkan tampilan saat keluar. Datanya tetap ada di SQLite.
   void closeUser() {
     _userId = null;
@@ -91,6 +109,19 @@ class HabitState extends ChangeNotifier {
     _doneDays.clear();
     _pendingCount = 0;
     notifyListeners();
+  }
+
+  /// Sisa waktu sampai hari berganti.
+  Duration get untilTomorrow {
+    final now = _clock();
+    return DateTime(now.year, now.month, now.day + 1).difference(now);
+  }
+
+  /// Dipanggil saat aplikasi dibuka lagi dan saat tengah malam, karena harinya
+  /// mungkin sudah berganti. Sinkronisasi yang gagal juga dicoba lagi.
+  void refreshToday() {
+    notifyListeners();
+    if (syncStatus.value == SyncStatus.failed) retrySync();
   }
 
   // ---------- Mengubah data ----------

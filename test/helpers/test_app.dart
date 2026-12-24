@@ -8,6 +8,7 @@ import 'package:kebiasaanku/models/habit.dart';
 import 'package:kebiasaanku/services/api_service.dart';
 import 'package:kebiasaanku/services/cloud_service.dart';
 import 'package:kebiasaanku/services/quote_repository.dart';
+import 'package:kebiasaanku/services/reminder_service.dart';
 import 'package:kebiasaanku/state/account_state.dart';
 import 'package:kebiasaanku/state/habit_state.dart';
 import 'package:kebiasaanku/state/settings_state.dart';
@@ -43,8 +44,8 @@ Future<HabitState> makeHabits([
 ]) => openHabits(FakeDatabase(habits));
 
 /// Membuka data pengguna u1 dari [db] tanpa sinkronisasi.
-Future<HabitState> openHabits(DatabaseHelper db) async {
-  final state = HabitState(db, FakeSync(), clock: () => thursday);
+Future<HabitState> openHabits(DatabaseHelper db, {FakeSync? sync}) async {
+  final state = HabitState(db, sync ?? FakeSync(), clock: () => thursday);
   await state.openUser('u1');
   return state;
 }
@@ -69,11 +70,19 @@ Future<void> openApp(
   WidgetTester tester, {
   HabitState? habits,
   AppUser? signedIn,
+  ReminderService? reminders,
+  FakeCloud? cloud,
   MockClientHandler server = quoteResponse,
 }) async {
   final habitState = habits ?? await makeHabits();
   final settings = makeSettings();
-  final account = AccountState(FakeAuth(signedIn), FakeMessaging(), habitState);
+  final fakeCloud = cloud ?? FakeCloud();
+  final account = AccountState(
+    FakeAuth(signedIn),
+    fakeCloud,
+    FakeMessaging(),
+    habitState,
+  );
   final api = ApiService(client: MockClient(server));
   await tester.pumpWidget(
     MultiProvider(
@@ -81,7 +90,8 @@ Future<void> openApp(
         ChangeNotifierProvider.value(value: account),
         ChangeNotifierProvider.value(value: habitState),
         ChangeNotifierProvider.value(value: settings),
-        Provider<CloudService>(create: (_) => FakeCloud()),
+        Provider<CloudService>.value(value: fakeCloud),
+        Provider<ReminderService>(create: (_) => reminders ?? FakeReminders()),
         Provider(create: (_) => QuoteRepository(api, SettingsStorage())),
       ],
       child: const KebiasaanKuApp(),
@@ -96,9 +106,17 @@ Future<void> openApp(
 Future<void> login(
   WidgetTester tester, {
   HabitState? habits,
+  ReminderService? reminders,
+  FakeCloud? cloud,
   MockClientHandler server = quoteResponse,
 }) async {
-  await openApp(tester, habits: habits, server: server);
+  await openApp(
+    tester,
+    habits: habits,
+    reminders: reminders,
+    cloud: cloud,
+    server: server,
+  );
   await tester.enterText(find.byType(TextFormField).at(0), 'a@contoh.com');
   await tester.enterText(find.byType(TextFormField).at(1), 'rahasia');
   await tester.ensureVisible(find.text('Masuk'));

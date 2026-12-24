@@ -50,3 +50,8 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Kunci tanda tangan aplikasi, di folder mana pun
+*.jks
+*.keystore
+key.properties

@@ -29,7 +29,8 @@ class AuthService {
     () => _auth.signInWithEmailAndPassword(email: email, password: password),
   );
 
-  Future<void> register({
+  /// Mengembalikan uid akun yang baru dibuat.
+  Future<String> register({
     required String name,
     required String email,
     required String password,
@@ -38,14 +39,19 @@ class AuthService {
       email: email,
       password: password,
     );
-    await result.user?.updateDisplayName(name);
+    await result.user!.updateDisplayName(name);
+    return result.user!.uid;
   });
+
+  /// Setelah berhasil, [userChanges] mengirim data pengguna yang baru.
+  Future<void> updateName(String name) =>
+      _run(() async => _auth.currentUser?.updateDisplayName(name));
 
   Future<void> logout() => _auth.signOut();
 
-  Future<void> _run(Future<void> Function() action) async {
+  Future<T> _run<T>(Future<T> Function() action) async {
     try {
-      await action();
+      return await action();
     } on FirebaseAuthException catch (error) {
       throw AuthException(messageFor(error.code));
     }

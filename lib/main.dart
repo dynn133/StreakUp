@@ -54,7 +54,7 @@ Future<void> main() async {
   final cloud = CloudService();
   final messaging = MessagingService(cloud);
   final habits = HabitState(database, SyncService(database, cloud));
-  final account = AccountState(AuthService(), messaging, habits);
+  final account = AccountState(AuthService(), cloud, messaging, habits);
 
   // Pengingat dijadwalkan ulang setiap kali kebiasaan atau pengaturan berubah.
   final reminders = ReminderService();
@@ -76,8 +76,9 @@ Future<void> main() async {
         ChangeNotifierProvider.value(value: account),
         ChangeNotifierProvider.value(value: habits),
         ChangeNotifierProvider.value(value: settings),
-        // Provider biasa karena keduanya tidak memakai notifyListeners().
+        // Provider biasa karena ketiganya tidak memakai notifyListeners().
         Provider.value(value: cloud),
+        Provider.value(value: reminders),
         Provider(create: (_) => QuoteRepository(ApiService(), storage)),
       ],
       child: const KebiasaanKuApp(),

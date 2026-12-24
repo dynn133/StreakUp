@@ -64,6 +64,22 @@ void main() {
     expect(state.doneThisWeek('belajar'), 1);
   });
 
+  test(
+    'totalDone dan bestStreak tidak menghitung yang sudah dihapus',
+    () async {
+      for (final day in [20, 21, 22]) {
+        await state.toggle('belajar', DateTime(2026, 12, day));
+      }
+      await state.toggle('olahraga', today);
+      expect(state.totalDone, 4);
+      expect(state.bestStreak, 3);
+
+      await state.delete('belajar');
+      expect(state.totalDone, 1);
+      expect(state.bestStreak, 1);
+    },
+  );
+
   test('daftar kebiasaan tidak bisa diubah langsung dari luar', () {
     expect(() => state.habits.clear(), throwsUnsupportedError);
   });

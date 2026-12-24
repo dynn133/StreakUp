@@ -94,6 +94,15 @@ Menguji FCM:
    layar, dan saat ditutup dari daftar aplikasi terbaru (muncul di panel
    notifikasi).
 
+Hasil tes 24 Desember 2026 di HP Android 16, dengan project Firebase asli.
+Pesan dikirim lewat Firebase CLI (`messaging_send_message`), bukan dari Console:
+
+| Kondisi | Hasil |
+|---|---|
+| Aplikasi dibuka | Muncul SnackBar ([foto](bukti/fcm_aplikasi_dibuka.png)) |
+| Di belakang layar | Muncul di panel notifikasi |
+| Ditutup dari daftar aplikasi terbaru | Muncul di panel notifikasi |
+
 Token bersifat pribadi, jadi jangan ditulis di laporan atau GitHub.
 
 ## 6. Dependencies
@@ -135,8 +144,8 @@ Token bersifat pribadi, jadi jangan ditulis di laporan atau GitHub.
 
 ## 8. Menjalankan
 
-1. Di Firebase Console, pastikan Authentication > Sign-in method >
-   Email/Password aktif.
+1. Di Firebase Console, buka Security > Authentication, klik **Get started**
+   bila belum pernah, lalu aktifkan Email/Password di tab Sign-in method.
 2. Pasang aturan: `firebase deploy --only firestore:rules`.
 3. Hentikan aplikasi lama, lalu jalankan `flutter run`.
 
@@ -147,13 +156,13 @@ Untuk mencoba tanpa menyentuh data asli, jalankan
 
 ## 9. Checklist
 
-- [ ] Security Rules sudah dipasang ke project asli
+- [x] Security Rules sudah dipasang ke project asli
 - [ ] Daftar akun, keluar, dan masuk lagi berhasil
 - [ ] Sandi salah menampilkan pesan
 - [ ] Aplikasi dibuka ulang tanpa harus masuk lagi
-- [ ] Profil menampilkan jumlah kebiasaan di server
+- [x] Profil menampilkan jumlah kebiasaan di server
 - [ ] Mode pesawat: perubahan menunggu, lalu terkirim saat online
 - [ ] Pengingat muncul sesuai jam
 - [ ] Rules Playground sudah dicoba dan difoto
-- [ ] FCM diterima saat aplikasi dibuka, di belakang layar, dan ditutup
-- [ ] `flutter analyze` dan `flutter test` lulus
+- [x] FCM diterima saat aplikasi dibuka, di belakang layar, dan ditutup
+- [x] `flutter analyze` dan `flutter test` lulus

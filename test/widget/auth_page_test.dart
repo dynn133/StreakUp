@@ -18,13 +18,30 @@ void main() {
     await openApp(tester);
     await tester.tap(find.text('Belum punya akun? Daftar'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField).at(2), 'rahasia');
-    await tester.enterText(find.byType(TextFormField).at(3), 'berbeda');
+    await tester.enterText(find.byType(TextFormField).at(4), 'rahasia');
+    await tester.enterText(find.byType(TextFormField).at(5), 'berbeda');
     await tester.ensureVisible(find.text('Daftar'));
     await tester.tap(find.text('Daftar'));
     await tester.pump();
 
     expect(find.text('Kata sandi tidak sama'), findsOneWidget);
+  });
+
+  testWidgets('daftar memeriksa username dan umur', (tester) async {
+    await openApp(tester);
+    await tester.tap(find.text('Belum punya akun? Daftar'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).at(1), 'u din');
+    await tester.enterText(find.byType(TextFormField).at(2), '3');
+    await tester.ensureVisible(find.text('Daftar'));
+    await tester.tap(find.text('Daftar'));
+    await tester.pump();
+
+    expect(
+      find.text('Isi 3 sampai 20 huruf, angka, titik, atau garis bawah'),
+      findsOneWidget,
+    );
+    expect(find.text('Umur harus 5 sampai 120 tahun'), findsOneWidget);
   });
 
   testWidgets('kedua kata sandi di Daftar bisa ditampilkan', (tester) async {
@@ -35,7 +52,7 @@ void main() {
         tester.widget<TextField>(find.byType(TextField).at(index)).obscureText;
 
     // Setiap tombol yang ditekan berubah menjadi "Sembunyikan".
-    for (final index in [2, 3]) {
+    for (final index in [4, 5]) {
       expect(hidden(index), isTrue);
       await tester.ensureVisible(find.byTooltip('Tampilkan').first);
       await tester.tap(find.byTooltip('Tampilkan').first);
@@ -89,6 +106,8 @@ void main() {
       final fields = find.byType(TextFormField);
       for (final (index, text) in [
         'Udin',
+        'Udin_01',
+        '20',
         email,
         'rahasia',
         'rahasia',
@@ -107,6 +126,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Udin'), findsOneWidget);
       expect(find.text('baru@contoh.com'), findsOneWidget);
+      expect(find.text('@udin_01 • 20 tahun'), findsOneWidget);
     });
 
     testWidgets('email yang sudah dipakai ditolak', (tester) async {

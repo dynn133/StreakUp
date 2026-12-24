@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../state/habit_state.dart';
 import '../utils/date_text.dart';
 import '../utils/habit_stats.dart';
+import 'save_or_warn.dart';
 
 /// Tujuh hari dalam minggu ini. Hari yang terlewat bisa dicentang menyusul,
 /// tetapi hari yang belum tiba tidak bisa ditekan.
@@ -35,7 +36,10 @@ class WeekChecks extends StatelessWidget {
                   ),
                   onPressed: day.isAfter(state.today)
                       ? null
-                      : () => context.read<HabitState>().toggle(habitId, day),
+                      : () => saveOrWarn(
+                          context,
+                          () => state.toggle(habitId, day),
+                        ),
                 ),
               ],
             ),

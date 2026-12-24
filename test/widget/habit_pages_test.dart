@@ -145,4 +145,25 @@ void main() {
     expect(find.text('Gagal menyimpan. Coba lagi.'), findsOneWidget);
     expect(find.text('Simpan'), findsOneWidget);
   });
+
+  testWidgets('gagal mencentang atau menghapus memunculkan pesan', (
+    tester,
+  ) async {
+    final db = FakeDatabase([belajar]);
+    await login(tester, habits: await openHabits(db));
+    db.failWrites = true;
+    await tester.tap(find.byTooltip('Tandai selesai'));
+    await tester.pump();
+    expect(find.text('Gagal menyimpan. Coba lagi.'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+
+    await tester.tap(find.text('Belajar 30 menit'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Hapus'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Hapus'));
+    await tester.pumpAndSettle();
+    expect(find.text('Gagal menyimpan. Coba lagi.'), findsOneWidget);
+    expect(find.text('Detail'), findsOneWidget);
+  });
 }

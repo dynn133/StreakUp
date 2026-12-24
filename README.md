@@ -8,12 +8,31 @@ kuliah Pemrograman Mobile.
 | Syafaruddin | 241011008 |
 | Zahrah Firdauzi | 241011040 |
 
+## Fitur
+
+- Daftar, masuk, dan profil pengguna dengan username dan umur
+- Tambah, edit, hapus, dan centang kebiasaan
+- Streak dan statistik mingguan
+- Pengingat harian dan notifikasi FCM
+- Tetap bisa dipakai tanpa internet, lalu tersinkron sendiri
+- Kutipan motivasi dari internet
+- Tema terang dan gelap
+
 ## Menjalankan
 
 ```
 flutter pub get
 flutter run
 ```
+
+## Menjalankan test
+
+```
+flutter analyze
+flutter test
+```
+
+Integration test dan tes di HP: [Panduan pengujian](docs/PANDUAN_PENGUJIAN.md)
 
 ## Endpoint API
 
@@ -28,7 +47,7 @@ flutter run
 
 | Lokasi | Isi |
 |---|---|
-| `users/{uid}` | `fcm_token` |
+| `users/{uid}` | `username`, `age`, `fcm_token` |
 | `users/{uid}/habits/{habitId}` | `id`, `name`, `category`, `target_per_week`, `reminder_minutes` |
 | `users/{uid}/checks/{habitId_tanggal}` | `habit_id`, `date`, `done` |
 
@@ -42,8 +61,17 @@ sama dengan Firestore, ditambah `user_id`, `deleted`, dan `synced`.
 - [x] [Tahap 3: Penyimpanan lokal](docs/TAHAP_3.md)
 - [x] [Tahap 4: REST API](docs/TAHAP_4.md)
 - [x] [Tahap 5: Firebase](docs/TAHAP_5.md)
-- [ ] Tahap 6: Testing dan debugging
+- [x] [Tahap 6: Testing dan debugging](docs/TAHAP_6.md)
 - [ ] Tahap 7: Build dan presentasi
+
+Tambahan: [Peningkatan halaman Profil](docs/PROFIL.md)
+
+## Laporan
+
+- [Laporan progres](docs/LAPORAN_PROGRES.md)
+- [Audit fitur](docs/AUDIT_FITUR.md)
+- [Struktur proyek](docs/STRUKTUR_PROYEK.md)
+- [Catatan perubahan](docs/CATATAN_PERUBAHAN.md)
 
 ## Alat bantu AI
 

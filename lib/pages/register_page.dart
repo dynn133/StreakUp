@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../models/user_profile.dart';
 import '../state/account_state.dart';
 import '../state/settings_state.dart';
 import '../utils/validators.dart';
 import '../widgets/auth_layout.dart';
 import '../widgets/password_field.dart';
+import '../widgets/profile_fields.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -17,6 +19,8 @@ class RegisterPage extends StatefulWidget {
 class _RegisterPageState extends State<RegisterPage> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
+  final _username = TextEditingController();
+  final _age = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _loading = false;
@@ -24,6 +28,8 @@ class _RegisterPageState extends State<RegisterPage> {
   @override
   void dispose() {
     _name.dispose();
+    _username.dispose();
+    _age.dispose();
     _email.dispose();
     _password.dispose();
     super.dispose();
@@ -38,6 +44,10 @@ class _RegisterPageState extends State<RegisterPage> {
       name: _name.text.trim(),
       email: email,
       password: _password.text,
+      profile: UserProfile(
+        username: cleanUsername(_username.text),
+        age: int.parse(_age.text),
+      ),
     );
     if (!mounted) return;
     setState(() => _loading = false);
@@ -66,15 +76,7 @@ class _RegisterPageState extends State<RegisterPage> {
           child: Column(
             spacing: 16,
             children: [
-              TextFormField(
-                controller: _name,
-                textCapitalization: TextCapitalization.words,
-                validator: validateName,
-                decoration: const InputDecoration(
-                  labelText: 'Nama',
-                  prefixIcon: Icon(Icons.person_outline_rounded),
-                ),
-              ),
+              ProfileFields(name: _name, username: _username, age: _age),
               TextFormField(
                 controller: _email,
                 keyboardType: TextInputType.emailAddress,

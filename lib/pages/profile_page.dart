@@ -3,10 +3,14 @@ import 'package:provider/provider.dart';
 
 import '../state/account_state.dart';
 import '../state/settings_state.dart';
+import '../widgets/about_card.dart';
 import '../widgets/cloud_status_card.dart';
 import '../widgets/page_body.dart';
+import '../widgets/profile_header.dart';
+import '../widgets/profile_stats.dart';
+import '../widgets/reminder_tile.dart';
 
-/// Data akun, status sinkronisasi, dan pengaturan.
+/// Data akun, statistik, status sinkronisasi, dan pengaturan.
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
@@ -37,7 +41,8 @@ class ProfilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final user = context.watch<AccountState>().user;
+    final account = context.watch<AccountState>();
+    final user = account.user;
     // Sesaat setelah keluar, halaman ini masih digambar tanpa pengguna.
     if (user == null) return const SizedBox.shrink();
 
@@ -45,9 +50,10 @@ class ProfilePage extends StatelessWidget {
       appBar: AppBar(title: const Text('Profil')),
       body: PageBody(
         children: [
-          Text(user.name, style: text.headlineSmall),
-          Text(user.email),
+          ProfileHeader(user: user, profile: account.profile),
           const SizedBox(height: 20),
+          const ProfileStats(),
+          const SizedBox(height: 12),
           CloudStatusCard(userId: user.id),
           const SizedBox(height: 28),
           Text('Tema', style: text.titleMedium),
@@ -68,15 +74,11 @@ class ProfilePage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          Consumer<SettingsState>(
-            builder: (context, settings, child) => SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Pengingat'),
-              subtitle: const Text('Notifikasi sesuai jam setiap kebiasaan'),
-              value: settings.reminderOn,
-              onChanged: context.read<SettingsState>().setReminderOn,
-            ),
-          ),
+          const ReminderTile(),
+          const SizedBox(height: 20),
+          Text('Tentang aplikasi', style: text.titleMedium),
+          const SizedBox(height: 12),
+          const AboutCard(),
           const SizedBox(height: 28),
           FilledButton.tonalIcon(
             onPressed: () => _confirmLogout(context),

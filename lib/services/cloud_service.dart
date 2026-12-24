@@ -3,13 +3,14 @@ import 'package:flutter/foundation.dart';
 
 import '../models/daily_check.dart';
 import '../models/habit.dart';
+import '../models/user_profile.dart';
 
 typedef _Json = Map<String, dynamic>;
 
 /// Satu-satunya tempat yang berhubungan dengan Cloud Firestore.
 ///
 /// Struktur datanya:
-/// - users/{userId}: token notifikasi
+/// - users/{userId}: username, umur, dan token notifikasi
 /// - users/{userId}/habits/{habitId}: kebiasaan
 /// - users/{userId}/checks/{habitId_tanggal}: centang harian
 class CloudService {
@@ -31,6 +32,17 @@ class CloudService {
 
   Stream<List<DailyCheck>> watchChecks(String userId) =>
       _watch(_checks(userId), DailyCheck.fromMap);
+
+  /// Username dan umur. Data dari cache ikut dipakai agar tampil saat offline.
+  Stream<UserProfile?> watchProfile(String userId) =>
+      _user(userId).snapshots().map((doc) => UserProfile.fromMap(doc.data()));
+
+  /// True bila data terakhir berasal dari server, false bila dari cache.
+  Stream<bool> watchOnline(String userId) =>
+      _habits(userId)
+          .snapshots(includeMetadataChanges: true)
+          .map((snapshot) => !snapshot.metadata.isFromCache)
+          .distinct();
 
   /// Mengirim isi koleksi setiap kali berubah di server. Data dari cache
   /// dilewati karena untuk offline aplikasi memakai SQLite.
@@ -77,7 +89,12 @@ class CloudService {
     await _habits(userId).doc(habitId).delete();
   }
 
+  // merge: field lain pada dokumen pengguna tidak ikut terhapus.
+
+  Future<void> saveProfile(String userId, UserProfile profile) =>
+      _user(userId).set(profile.toMap(), SetOptions(merge: true));
+
   /// Menyimpan token notifikasi HP ini, atau null saat pengguna keluar.
   Future<void> saveToken(String userId, String? token) =>
-      _user(userId).set({'fcm_token': token});
+      _user(userId).set({'fcm_token': token}, SetOptions(merge: true));
 }

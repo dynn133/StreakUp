@@ -1,5 +1,9 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
 
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../state/habit_state.dart';
 import 'dashboard_page.dart';
 import 'habits_page.dart';
 import 'profile_page.dart';
@@ -15,6 +19,8 @@ class MainPage extends StatefulWidget {
 
 class _MainPageState extends State<MainPage> {
   int _index = 0;
+  late final AppLifecycleListener _lifecycle;
+  Timer? _midnight;
 
   static const _pages = [
     DashboardPage(),
@@ -22,6 +28,31 @@ class _MainPageState extends State<MainPage> {
     StatisticsPage(),
     ProfilePage(),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _refreshToday);
+    _waitForMidnight();
+  }
+
+  @override
+  void dispose() {
+    _midnight?.cancel();
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  void _refreshToday() {
+    context.read<HabitState>().refreshToday();
+    _waitForMidnight();
+  }
+
+  /// Memperbarui tampilan saat hari berganti selagi aplikasi terus dibuka.
+  void _waitForMidnight() {
+    _midnight?.cancel();
+    _midnight = Timer(context.read<HabitState>().untilTomorrow, _refreshToday);
+  }
 
   @override
   Widget build(BuildContext context) {
