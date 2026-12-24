@@ -1,12 +1,27 @@
-# KebiasaanKu
+# StreakUp
 
 Habit tracker Android untuk mahasiswa, dibuat dengan Flutter. Proyek akhir mata
-kuliah Pemrograman Mobile.
+kuliah Pemrograman Mobile, Soal F (KebiasaanKu).
 
 | Nama | NIM |
 |---|---|
 | Syafaruddin | 241011008 |
 | Zahrah Firdauzi | 241011040 |
+
+Program Studi Ilmu Komputer.
+
+## Pembagian tugas
+
+| Syafaruddin | Zahrah Firdauzi |
+|---|---|
+| Model dan SQLite | Tema, ikon, dan navigasi |
+| Offline-first dan sinkronisasi | REST API kutipan |
+| Authentication, Firestore, dan Security Rules | SharedPreferences dan halaman Profil |
+| Halaman Kebiasaan, Detail, dan form | Halaman Login, Daftar, Beranda, dan Statistik |
+| Unit test dan uji Security Rules | Widget test dan integration test |
+| Keystore, build, dan rilis | FCM, pengingat, dan bahan presentasi |
+
+Setiap anggota bertanggung jawab memahami dan menjelaskan bagiannya.
 
 ## Fitur
 

@@ -163,6 +163,6 @@ Untuk mencoba tanpa menyentuh data asli, jalankan
 - [x] Profil menampilkan jumlah kebiasaan di server
 - [ ] Mode pesawat: perubahan menunggu, lalu terkirim saat online
 - [ ] Pengingat muncul sesuai jam
-- [ ] Rules Playground sudah dicoba dan difoto
+- [x] Rules Playground sudah dicoba dan difoto
 - [x] FCM diterima saat aplikasi dibuka, di belakang layar, dan ditutup
 - [x] `flutter analyze` dan `flutter test` lulus

@@ -81,18 +81,18 @@ Future<void> main() async {
         Provider.value(value: reminders),
         Provider(create: (_) => QuoteRepository(ApiService(), storage)),
       ],
-      child: const KebiasaanKuApp(),
+      child: const StreakUpApp(),
     ),
   );
 }
 
-class KebiasaanKuApp extends StatelessWidget {
-  const KebiasaanKuApp({super.key});
+class StreakUpApp extends StatelessWidget {
+  const StreakUpApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'KebiasaanKu',
+      title: 'StreakUp',
       debugShowCheckedModeBanner: false,
       scaffoldMessengerKey: _messengerKey,
       theme: AppTheme.light,

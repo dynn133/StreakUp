@@ -65,7 +65,7 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: AuthLayout(
-        title: 'KebiasaanKu',
+        title: 'StreakUp',
         subtitle: 'Masuk untuk melanjutkan kebiasaan baikmu.',
         child: Form(
           key: _formKey,

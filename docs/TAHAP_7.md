@@ -4,9 +4,9 @@
 
 | Bagian | Nilai | Tempat mengubah |
 |---|---|---|
-| Nama | KebiasaanKu | `AndroidManifest.xml` (`android:label`) |
+| Nama | StreakUp | `AndroidManifest.xml` (`android:label`) |
 | Application ID | `com.kebiasaanku.app` | `android/app/build.gradle.kts` |
-| Versi | 1.0.0 (versionCode 1) | `pubspec.yaml` (`version`) |
+| Versi | 1.0.1 (versionCode 2) | `pubspec.yaml` (`version`) |
 | Ikon | Centang putih di atas warna teal | `assets/icon/` dan `pubspec.yaml` |
 | Splash | Logo di latar terang atau gelap | `assets/icon/` dan `pubspec.yaml` |
 
@@ -20,7 +20,7 @@ dart run flutter_native_splash:create
 ```
 
 Setiap rilis baru wajib menaikkan angka setelah tanda `+` di `version`. Bila versi
-1.0.0 diganti, ubah juga `lib/utils/app_info.dart`. Test akan gagal bila berbeda.
+1.0.1 diganti, ubah juga `lib/utils/app_info.dart`. Test akan gagal bila berbeda.
 
 ## 2. Tanda tangan aplikasi
 
@@ -121,7 +121,7 @@ dikompilasi, lalu kode dan gambar yang tidak dipakai dibuang.
 | `android/app/src/main/res/` | Ikon dan splash untuk setiap ukuran layar |
 | `android/app/build.gradle.kts` | Tanda tangan dan pengecilan ukuran |
 | `tool/buat_keystore.ps1` | Membuat keystore dan `key.properties` |
-| `pubspec.yaml` | Versi 1.0.0, pengaturan ikon dan splash |
+| `pubspec.yaml` | Versi, pengaturan ikon dan splash |
 
 Dependency baru, hanya untuk pengembangan: `flutter_launcher_icons` dan
 `flutter_native_splash`.
@@ -135,4 +135,5 @@ Dependency baru, hanya untuk pengembangan: `flutter_launcher_icons` dan
 - [ ] Salinan keystore dan kata sandinya disimpan di tempat aman
 - [x] APK dan AAB ditandatangani dengan keystore sendiri
 - [x] APK akhir dipasang dan dibuka di HP
-- [ ] Tag `v1.0.0` diunggah ke GitHub
+- [x] Tag `v1.0.0` diunggah ke GitHub
+- [ ] Tag `v1.0.1` (nama StreakUp) diunggah ke GitHub

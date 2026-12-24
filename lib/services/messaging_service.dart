@@ -19,7 +19,7 @@ class MessagingService {
       .where((message) => message.notification != null)
       .map((message) {
         final notification = message.notification!;
-        return '${notification.title ?? 'KebiasaanKu'}\n'
+        return '${notification.title ?? 'StreakUp'}\n'
             '${notification.body ?? ''}';
       });
 

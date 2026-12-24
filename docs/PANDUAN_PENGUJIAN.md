@@ -38,7 +38,7 @@ firebase emulators:exec --only firestore "node tool/test_rules.js"
 
 Hasil yang benar: `25 dari 25 lulus`.
 
-**Rules Playground (belum dilakukan):** buka Firebase Console > Firestore >
+**Rules Playground** ([hasil 25 Desember 2026](bukti/rules_playground.png)): buka Firebase Console > Firestore >
 Rules > Rules Playground, pilih `get`, isi lokasi `users/UID_KAMU/habits/x`.
 
 | Percobaan | Hasil yang benar |
@@ -96,7 +96,7 @@ Kolom terakhir adalah hasil terakhir yang benar-benar dicoba.
 | Matikan saklar pengingat | Tidak ada pengingat | Lulus, lewat jadwal alarm |
 | Restart HP | Pengingat tetap muncul | Belum dites |
 
-Di HP Xiaomi, nyalakan "Mulai otomatis" untuk KebiasaanKu di pengaturan HP.
+Di HP Xiaomi, nyalakan "Mulai otomatis" untuk StreakUp di pengaturan HP.
 
 **FCM**
 

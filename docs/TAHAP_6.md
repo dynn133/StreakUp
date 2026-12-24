@@ -140,5 +140,5 @@ Console DevTools bisa menampilkan token FCM, jadi kosongkan sebelum difoto.
 - [x] `flutter analyze` bersih
 - [x] Minimal 8 unit test, 4 widget test, dan 1 integration test lulus
 - [x] Empat panel DevTools dicatat dan difoto
-- [ ] Rules Playground (sisa Tahap 5)
-- [ ] Foto panel notifikasi FCM (sisa Tahap 5)
+- [x] Rules Playground (sisa Tahap 5)
+- [x] Foto panel notifikasi FCM (sisa Tahap 5)

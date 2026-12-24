@@ -1,4 +1,4 @@
-# Laporan Progres KebiasaanKu
+# Laporan Progres StreakUp
 
 Kondisi proyek per **25 Desember 2026**, setelah audit. Laporan ini ditulis untuk
 reviewer yang tidak bisa membuka laptop atau HP penguji.
@@ -15,7 +15,7 @@ reviewer yang tidak bisa membuka laptop atau HP penguji.
 **Yang perlu diketahui reviewer lebih dulu**
 
 - Semua syarat teknis fitur sudah berjalan, dan APK akhir sudah dites di HP. Yang
-  tersisa terutama Rules Playground dan berkas pengumpulan.
+  tersisa terutama video demo dan berkas pengumpulan.
 - Kode yang dijelaskan di sini ada di branch `v2` di GitHub, mulai commit
   `e874a2e`.
 - Data pada test otomatis adalah tiruan. Tes di HP memakai Firebase asli, kecuali
@@ -25,29 +25,42 @@ reviewer yang tidak bisa membuka laptop atau HP penguji.
 
 | Bagian | Isi |
 |---|---|
-| Nama aplikasi | KebiasaanKu |
-| Jenis | Habit tracker (Soal F) |
+| Nama aplikasi | StreakUp |
+| Jenis | Habit tracker (Soal F: KebiasaanKu) |
 | Mata kuliah | Pemrograman Mobile |
 | Platform | Android |
 | Application ID | `com.kebiasaanku.app` |
-| Versi | 1.0.0 (versionCode 1) |
+| Versi | 1.0.1 (versionCode 2) |
 | Framework | Flutter 3.47.4, Dart 3.13 |
 | Editor | Visual Studio Code |
 | Repository | https://github.com/syafaruddin1331/Kebiasaanku, branch `v2` |
 
 ## 2. Identitas anggota
 
-| Nama | NIM | Pembagian tugas |
+| Nama | NIM | Program studi |
 |---|---|---|
-| Syafaruddin | 241011008 | Belum diisi kelompok |
-| Zahrah Firdauzi | 241011040 | Belum diisi kelompok |
+| Syafaruddin | 241011008 | Ilmu Komputer |
+| Zahrah Firdauzi | 241011040 | Ilmu Komputer |
 
-Riwayat Git di semua branch berisi 19 commit: 18 atas nama Syafaruddin dan 1 atas nama akun
+Pembagian tanggung jawab:
+
+| Syafaruddin | Zahrah Firdauzi |
+|---|---|
+| Model dan SQLite | Tema, ikon, dan navigasi |
+| Offline-first dan sinkronisasi | REST API kutipan |
+| Authentication, Firestore, dan Security Rules | SharedPreferences dan halaman Profil |
+| Halaman Kebiasaan, Detail, dan form | Halaman Login, Daftar, Beranda, dan Statistik |
+| Unit test dan uji Security Rules | Widget test dan integration test |
+| Keystore, build, dan rilis | FCM, pengingat, dan bahan presentasi |
+
+Setiap anggota bertanggung jawab memahami dan menjelaskan bagiannya.
+
+Sampai tag `v1.0.0`, Git berisi 20 commit: 19 atas nama Syafaruddin dan 1 atas nama akun
 `dynn13`. Belum ada commit atas nama Zahrah.
 
 ## 3. Deskripsi aplikasi
 
-KebiasaanKu membantu mahasiswa membangun kebiasaan. Pengguna membuat kebiasaan
+StreakUp membantu mahasiswa membangun kebiasaan. Pengguna membuat kebiasaan
 dengan target per minggu dan jam pengingat, mencentangnya setiap hari, lalu
 melihat streak dan statistiknya. Aplikasi tetap bisa dipakai tanpa internet.
 
@@ -73,28 +86,26 @@ Rincian buktinya ada di [AUDIT_FITUR.md](AUDIT_FITUR.md).
 | REST API GET dan POST | `ApiService` | SELESAI |
 | Firebase Authentication | `AuthService`, `AuthGate` | SELESAI |
 | Cloud Firestore | `CloudService`, `SyncService` | SELESAI |
+| Security Rules | Terpasang di server, lulus di emulator dan Rules Playground | SELESAI |
 | Notifikasi FCM | `MessagingService`, dites pada tiga kondisi | SELESAI |
 | Pengingat harian | `ReminderService`, muncul saat aplikasi mati | SELESAI |
 | Username dan umur | `UserProfile`, tersimpan di Firebase asli | SELESAI |
 | Tema terang dan gelap | `AppTheme`, `SettingsState.setThemeMode` | SELESAI |
 | Unit, widget, dan integration test | 53, 47, dan 1 test lulus | SELESAI |
-| APK dan AAB release | Bertanda tangan keystore sendiri, APK dites di HP | SELESAI |
+| APK dan AAB release | Bertanda tangan keystore sendiri, APK 1.0.1 dites di HP. Tag `v1.0.0` ada, tag `v1.0.1` belum dibuat | SELESAI |
 | Temuan DevTools | Empat panel, lihat [TAHAP_6.md](TAHAP_6.md) | SELESAI |
 
 ## 5. Fitur yang masih dikerjakan
 
 | Bagian | Sudah ada | Kurangnya | Status |
 |---|---|---|---|
-| Security Rules | Terpasang di server, 25 uji di emulator lulus | Uji di Rules Playground, yang diwajibkan soal | SEBAGIAN |
-| README | Deskripsi, fitur, cara menjalankan, endpoint, struktur data | Pembagian tugas | SEBAGIAN |
 | Presentasi | 10 slide dengan catatan pembicara | Perlu dibaca dan disetujui kelompok | SEBAGIAN |
-| Laporan PDF | Draf | Isinya masih menjelaskan versi lama aplikasi | SEBAGIAN |
+| Laporan PDF | Ditulis ulang sesuai aplikasi sekarang | Tautan video demo | SEBAGIAN |
 
 ## 6. Fitur yang belum dibuat
 
 | Bagian | Diwajibkan soal? | Status |
 |---|---|---|
-| Tag `v1.0.0` | Ya, dibuat setelah commit laporan ini | PERLU VERIFIKASI |
 | Video demo 3 sampai 5 menit | Ya | BELUM |
 | Lupa kata sandi | Tidak | BELUM |
 | Foto profil (sekarang huruf pertama nama) | Tidak | BELUM |
@@ -153,7 +164,7 @@ Khusus pengembangan: `flutter_test`, `integration_test`, `flutter_lints`,
 | Cara membaca | Contoh pemakaian |
 |---|---|
 | `context.watch` | `DashboardPage`, `StatisticsPage`, `HabitCard` |
-| `context.select` | Tema di `KebiasaanKuApp`, `ReminderTile` |
+| `context.select` | Tema di `StreakUpApp`, `ReminderTile` |
 | `context.read` | Aksi tombol, misalnya di `HabitFormPage` |
 | `Consumer` | Pilihan tema di `ProfilePage` |
 
@@ -218,12 +229,11 @@ server pada 25 Desember 2026. Akses tanpa login ke server asli dijawab 403.
 | Kondisi aplikasi | Hasil |
 |---|---|
 | Dibuka | Muncul SnackBar ([foto](bukti/fcm_aplikasi_dibuka.png)) |
-| Di belakang layar | Muncul di panel notifikasi |
-| Ditutup | Muncul di panel notifikasi |
+| Di belakang layar | Muncul di panel notifikasi ([foto](bukti/fcm_panel.png)) |
+| Ditutup | Muncul di panel notifikasi ([foto](bukti/fcm_panel.png)) |
 
-Pesannya dikirim lewat Firebase CLI, bukan Console. Notifikasi di panel dibuktikan
-lewat log Android, belum difoto. Tes ini dilakukan sebelum audit. Setelahnya, yang
-berubah hanya cara menyimpan token, sedangkan kode penerima pesan tetap.
+Pesannya dikirim lewat Firebase CLI, bukan Console. Ketiga keadaan dites ulang pada
+APK akhir dan berhasil.
 
 Pengingat sesuai jam kebiasaan dijadwalkan di HP, bukan lewat FCM. FCM terjadwal
 per pengguna membutuhkan Cloud Functions, yang hanya ada di paket berbayar.
@@ -270,6 +280,7 @@ Dijalankan pada 25 Desember 2026, setelah perbaikan audit.
 | Integration test di HP | 1 lulus, dengan akun dan server tiruan |
 | Cakupan kode unit dan widget test | 87,9% (1350 dari 1535 baris) |
 | Uji Security Rules di emulator | 25 dari 25 lulus |
+| Rules Playground | Pemilik diizinkan, akun lain dan tanpa login ditolak ([foto](bukti/rules_playground.png)) |
 | `flutter build apk --debug` | Berhasil, 179,7 MB |
 | `flutter build apk --release` | Berhasil, 56,3 MB |
 | `flutter build appbundle --release` | Berhasil, 56,0 MB |
@@ -281,7 +292,7 @@ Dijalankan pada 25 Desember 2026, setelah perbaikan audit.
 - `test/widget/responsive_test.dart` membuka semua halaman pada lima ukuran layar
   (320 sampai 800 dp), huruf sampai 200%, kedua tema. Kontras teks ikut diperiksa.
 
-APK akhir dites di HP dengan Firebase asli, setelah aplikasi lama dihapus:
+APK 1.0.0 dites di HP dengan Firebase asli, setelah aplikasi lama dihapus:
 
 | Yang dites | Hasil |
 |---|---|
@@ -289,10 +300,21 @@ APK akhir dites di HP dengan Firebase asli, setelah aplikasi lama dihapus:
 | Tambah, centang, dan hapus kebiasaan | Lulus, statistik dan server ikut berubah |
 | Pengingat pukul 03:14, aplikasi ditutup | Muncul pukul 03:14:01 |
 | Sesi masuk setelah aplikasi ditutup | Tetap aktif |
+| FCM saat dibuka, di belakang layar, dan ditutup | Ketiganya diterima |
 | Crash dan penolakan server di log | Tidak ada |
 
-FCM, REST API, dan mode pesawat dites pada APK sebelumnya, dari kode yang sama atau
-lebih lama. Pada APK akhir belum diulang.
+Versi 1.0.1 hanya mengganti nama aplikasi menjadi StreakUp. Setelah dipasang sebagai
+pembaruan, hasilnya:
+
+| Yang dites | Hasil |
+|---|---|
+| Sesi masuk dan data setelah pembaruan | Tetap ada, 4 kebiasaan dan 10 centang |
+| Tambah, centang, hapus, dan sinkronisasi | Lulus |
+| FCM saat dibuka, di belakang layar, dan ditutup | Ketiganya diterima |
+| Crash dan penolakan server di log | Tidak ada |
+
+Analyze, unit test, dan widget test diulang pada 1.0.1. Integration test, pengingat,
+REST API, dan mode pesawat dites sebelum nama diganti dan belum diulang.
 
 **Belum diuji:** AAB di Google Play, HP selain satu perangkat ini, dan HP yang di-restart.
 
@@ -378,13 +400,9 @@ Perubahan sebelum audit ada di [CATATAN_PERUBAHAN.md](CATATAN_PERUBAHAN.md).
 
 Urut dari yang paling penting. Batas pengumpulan: 26 Desember 2026.
 
-1. Beri tag `v1.0.0`.
-2. Zahrah melakukan commit dari akunnya sendiri.
-3. Uji Rules Playground: pemilik, akun lain, dan tanpa login. Foto hasilnya.
-4. Foto notifikasi FCM di panel notifikasi.
-5. Isi pembagian tugas di README dan laporan.
-6. Tulis ulang laporan PDF.
-7. Rekam video demo dari versi release.
-8. Restart HP untuk memastikan pengingat, dengan "Mulai otomatis" dinyalakan.
+1. Zahrah melakukan commit dari akunnya sendiri.
+2. Rekam video demo dari versi release.
+3. Isi tautan video di laporan PDF.
+4. Restart HP untuk memastikan pengingat, dengan "Mulai otomatis" dinyalakan.
 
 Kode dan dokumentasi disusun dengan bantuan AI (Claude).

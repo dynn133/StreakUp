@@ -17,7 +17,7 @@ di HP Android 16. Arti status ada di [LAPORAN_PROGRES.md](LAPORAN_PROGRES.md).
 | 10 | REST API | SELESAI |
 | 11 | Firebase Authentication | SELESAI |
 | 12 | Cloud Firestore | SELESAI |
-| 13 | Security Rules | SEBAGIAN |
+| 13 | Security Rules | SELESAI |
 | 14 | FCM dan pengingat | SELESAI, dengan satu hal PERLU VERIFIKASI |
 | 15 | Unit test | SELESAI |
 | 16 | Widget test | SELESAI |
@@ -124,7 +124,8 @@ sederhana dan masih bisa diterima untuk ukuran proyek ini.
 - Akses dibatasi per `uid` dan isi datanya diperiksa.
 - Bukti: 25 dari 25 kasus `tool/test_rules.js` lulus di emulator. Isi aturan di
   server sudah dicocokkan dengan `firestore.rules`.
-- **Kurang:** pengujian Rules Playground belum dilakukan, padahal diwajibkan soal.
+- Rules Playground: pemilik diizinkan, akun lain dan tanpa login ditolak
+  ([foto](bukti/rules_playground.png)).
 
 ## 14. FCM dan pengingat
 

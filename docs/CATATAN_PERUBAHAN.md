@@ -2,6 +2,14 @@
 
 Urut dari yang terbaru.
 
+## 25 Desember 2026: Nama StreakUp, versi 1.0.1
+
+- Nama yang terlihat pengguna diganti dari KebiasaanKu (nama pada soal) menjadi
+  StreakUp: di bawah ikon, halaman Login, Profil, dan pesan FCM.
+- `KebiasaanKuApp` menjadi `StreakUpApp`.
+- Application ID, nama paket Dart, dan project Firebase tetap. Karena itu versi ini
+  terpasang sebagai pembaruan dan data pengguna tidak hilang.
+
 ## 25 Desember 2026: Audit
 
 **Diperbaiki**

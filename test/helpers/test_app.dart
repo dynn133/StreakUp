@@ -94,7 +94,7 @@ Future<void> openApp(
         Provider<ReminderService>(create: (_) => reminders ?? FakeReminders()),
         Provider(create: (_) => QuoteRepository(api, SettingsStorage())),
       ],
-      child: const KebiasaanKuApp(),
+      child: const StreakUpApp(),
     ),
   );
   // Menunggu AuthGate selesai memeriksa sesi.
