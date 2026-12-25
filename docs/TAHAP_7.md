@@ -136,4 +136,4 @@ Dependency baru, hanya untuk pengembangan: `flutter_launcher_icons` dan
 - [x] APK dan AAB ditandatangani dengan keystore sendiri
 - [x] APK akhir dipasang dan dibuka di HP
 - [x] Tag `v1.0.0` diunggah ke GitHub
-- [ ] Tag `v1.0.1` (nama StreakUp) diunggah ke GitHub
+- [x] Tag `v1.0.1` (nama StreakUp) diunggah ke GitHub

@@ -14,8 +14,8 @@ reviewer yang tidak bisa membuka laptop atau HP penguji.
 
 **Yang perlu diketahui reviewer lebih dulu**
 
-- Semua syarat teknis fitur sudah berjalan, dan APK akhir sudah dites di HP. Yang
-  tersisa terutama video demo dan berkas pengumpulan.
+- Semua syarat teknis fitur sudah berjalan, dan APK akhir sudah dites di HP. Video demo
+  dan laporan juga sudah jadi.
 - Kode yang dijelaskan di sini ada di branch `v2` di GitHub, mulai commit
   `e874a2e`.
 - Data pada test otomatis adalah tiruan. Tes di HP memakai Firebase asli, kecuali
@@ -33,7 +33,7 @@ reviewer yang tidak bisa membuka laptop atau HP penguji.
 | Versi | 1.0.1 (versionCode 2) |
 | Framework | Flutter 3.47.4, Dart 3.13 |
 | Editor | Visual Studio Code |
-| Repository | https://github.com/syafaruddin1331/Kebiasaanku, branch `v2` |
+| Repository | https://github.com/dynn133/StreakUp, branch `v2` |
 
 ## 2. Identitas anggota
 
@@ -55,7 +55,7 @@ Pembagian tanggung jawab:
 
 Setiap anggota bertanggung jawab memahami dan menjelaskan bagiannya.
 
-Sampai tag `v1.0.0`, Git berisi 20 commit: 19 atas nama Syafaruddin dan 1 atas nama akun
+Sampai commit `664b683`, Git berisi 22 commit: 21 atas nama Syafaruddin dan 1 atas nama akun
 `dynn13`. Belum ada commit atas nama Zahrah.
 
 ## 3. Deskripsi aplikasi
@@ -92,7 +92,9 @@ Rincian buktinya ada di [AUDIT_FITUR.md](AUDIT_FITUR.md).
 | Username dan umur | `UserProfile`, tersimpan di Firebase asli | SELESAI |
 | Tema terang dan gelap | `AppTheme`, `SettingsState.setThemeMode` | SELESAI |
 | Unit, widget, dan integration test | 53, 47, dan 1 test lulus | SELESAI |
-| APK dan AAB release | Bertanda tangan keystore sendiri, APK 1.0.1 dites di HP. Tag `v1.0.0` ada, tag `v1.0.1` belum dibuat | SELESAI |
+| APK dan AAB release | Bertanda tangan keystore sendiri, APK 1.0.1 dites di HP. Tag `v1.0.0` dan `v1.0.1` ada | SELESAI |
+| Video demo | [3 menit 48 detik](https://drive.google.com/drive/folders/1wzD4Kwm-f2JuR10c9bt6ul1ilbfHUck4), direkam di HP dari APK release 1.0.1 | SELESAI |
+| Laporan PDF | 18 halaman, tautan video sudah diisi | SELESAI |
 | Temuan DevTools | Empat panel, lihat [TAHAP_6.md](TAHAP_6.md) | SELESAI |
 
 ## 5. Fitur yang masih dikerjakan
@@ -100,13 +102,11 @@ Rincian buktinya ada di [AUDIT_FITUR.md](AUDIT_FITUR.md).
 | Bagian | Sudah ada | Kurangnya | Status |
 |---|---|---|---|
 | Presentasi | 10 slide dengan catatan pembicara | Perlu dibaca dan disetujui kelompok | SEBAGIAN |
-| Laporan PDF | Ditulis ulang sesuai aplikasi sekarang | Tautan video demo | SEBAGIAN |
 
 ## 6. Fitur yang belum dibuat
 
 | Bagian | Diwajibkan soal? | Status |
 |---|---|---|
-| Video demo 3 sampai 5 menit | Ya | BELUM |
 | Lupa kata sandi | Tidak | BELUM |
 | Foto profil (sekarang huruf pertama nama) | Tidak | BELUM |
 | Username yang dijamin unik | Tidak | BELUM |
@@ -401,8 +401,7 @@ Perubahan sebelum audit ada di [CATATAN_PERUBAHAN.md](CATATAN_PERUBAHAN.md).
 Urut dari yang paling penting. Batas pengumpulan: 26 Desember 2026.
 
 1. Zahrah melakukan commit dari akunnya sendiri.
-2. Rekam video demo dari versi release.
-3. Isi tautan video di laporan PDF.
-4. Restart HP untuk memastikan pengingat, dengan "Mulai otomatis" dinyalakan.
+2. Kelompok membaca laporan dan presentasi sebelum dikumpulkan.
+3. Restart HP untuk memastikan pengingat, dengan "Mulai otomatis" dinyalakan.
 
 Kode dan dokumentasi disusun dengan bantuan AI (Claude).
