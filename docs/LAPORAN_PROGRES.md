@@ -17,7 +17,7 @@ reviewer yang tidak bisa membuka laptop atau HP penguji.
 - Semua syarat teknis fitur sudah berjalan, dan APK akhir sudah dites di HP. Video demo
   dan laporan juga sudah jadi.
 - Kode yang dijelaskan di sini ada di branch `v2` di GitHub, mulai commit
-  `e874a2e`.
+  `1033bdf`.
 - Data pada test otomatis adalah tiruan. Tes di HP memakai Firebase asli, kecuali
   disebut lain.
 
@@ -55,7 +55,7 @@ Pembagian tanggung jawab:
 
 Setiap anggota bertanggung jawab memahami dan menjelaskan bagiannya.
 
-Sampai commit `664b683`, Git berisi 22 commit: 21 atas nama Syafaruddin dan 1 atas nama akun
+Sampai commit `b395ecb`, Git berisi 22 commit: 21 atas nama Syafaruddin dan 1 atas nama akun
 `dynn13`. Belum ada commit atas nama Zahrah.
 
 ## 3. Deskripsi aplikasi
