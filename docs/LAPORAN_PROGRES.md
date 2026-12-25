@@ -404,4 +404,4 @@ Urut dari yang paling penting. Batas pengumpulan: 26 Desember 2026.
 2. Kelompok membaca laporan dan presentasi sebelum dikumpulkan.
 3. Restart HP untuk memastikan pengingat, dengan "Mulai otomatis" dinyalakan.
 
-Kode dan dokumentasi disusun dengan bantuan AI (Claude).
+
