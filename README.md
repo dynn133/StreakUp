@@ -88,6 +88,4 @@ Tambahan: [Peningkatan halaman Profil](docs/PROFIL.md)
 - [Struktur proyek](docs/STRUKTUR_PROYEK.md)
 - [Catatan perubahan](docs/CATATAN_PERUBAHAN.md)
 
-## Alat bantu AI
 
-Kode dan dokumentasi disusun dengan bantuan Claude (Anthropic).
