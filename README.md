@@ -87,11 +87,5 @@ Tambahan: [Peningkatan halaman Profil](docs/PROFIL.md)
 - [Audit fitur](docs/AUDIT_FITUR.md)
 - [Struktur proyek](docs/STRUKTUR_PROYEK.md)
 - [Catatan perubahan](docs/CATATAN_PERUBAHAN.md)
-  
-## Panduan singkat
 
-1. (cara daftar atau masuk)
-2. (cara menambah kebiasaan)
-3. (cara mencentang kebiasaan)
-4. (cara melihat streak dan statistik)
 
